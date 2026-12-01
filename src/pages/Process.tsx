@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { DocPage } from "../components/layout";
+import { BeforeAfter, ConfirmationLink, IADiagram, QuickLinks, Wireframes } from "./process-parts";
 import { Avatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
 import { cx } from "../components/ui";
@@ -59,7 +60,7 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
   {
     evidence: "Emily and Sarah both asked for photo updates.",
     decision: "Every booking includes an automatic photo + checklist + note after the visit; this is stated on the profile, in the price box and on the update screen.",
-    where: { label: "Care update", to: "/bookings" },
+    where: { label: "Care update", to: "/bookings/PN-1987/update" },
     tradeoff: "Sitters must spend a minute after each visit; the provider flow prefills the checklist to keep it quick.",
   },
   {
@@ -110,6 +111,8 @@ export default function Process() {
         </>
       }
     >
+      <QuickLinks />
+
       <Section id="research" title="1. Interview findings (n = 3)">
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[640px] text-left text-label">
@@ -197,35 +200,53 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="flow" title="4. Information architecture & main flow">
-        <p className="mb-4 text-body text-muted">Tab bar from the Assignment 5 IA: Find Care · Bookings · Messages · Profile. Core screens: Home, Results, Sitter Profile.</p>
+      <Section id="wireframes" title="4. Assignment 5 low-fidelity prototype">
+        <Wireframes />
+      </Section>
+
+      <Section id="ia" title="5. Information architecture">
+        <IADiagram />
+        <h3 className="mt-10 mb-3 text-h4 font-extrabold">Main task flow</h3>
         <ol className="flex flex-wrap items-center gap-2 text-label">
-          {[
-            ["Splash", "/"],
-            ["Home", "/home"],
-            ["Guided search (3 steps)", "/find"],
-            ["Results + filters", "/search"],
-            ["Sitter profile", "/sitters/alex"],
-            ["Booking details", "/booking/new?sitter=alex&service=drop-in&day=0"],
-            ["Confirmation", "/bookings"],
-            ["Booking detail", "/bookings"],
-            ["Care update", "/bookings"],
-          ].map(([label, to], i, arr) => (
-            <li key={label} className="flex items-center gap-2">
-              <Link to={to} className={cx("rounded-full border px-3 py-1.5 font-semibold hover:border-primary", i >= 3 && i <= 7 ? "border-primary bg-secondary text-primary-pressed" : "border-line bg-surface")}>
-                {label}
-              </Link>
-              {i < arr.length - 1 && <ArrowRight className="size-4 text-muted" aria-hidden />}
-            </li>
-          ))}
+          {(
+            [
+              ["Splash", "/"],
+              ["Home", "/home"],
+              ["Guided search (3 steps)", "/find"],
+              ["Results + filters", "/search"],
+              ["Sitter profile", "/sitters/alex"],
+              ["Booking details", "/booking/new?sitter=alex&service=drop-in&day=0"],
+              ["Confirmation", null],
+              ["Booking detail", "/bookings/PN-1987"],
+              ["Care update", "/bookings/PN-1987/update"],
+            ] as const
+          ).map(([label, to], i, arr) => {
+            const cls = cx(
+              "rounded-full border px-3 py-1.5 font-semibold hover:border-primary",
+              i >= 3 && i <= 7 ? "border-primary bg-secondary text-primary-pressed" : "border-line bg-surface",
+            );
+            return (
+              <li key={label} className="flex items-center gap-2">
+                {to ? (
+                  <Link to={to} className={cls}>
+                    {label}
+                  </Link>
+                ) : (
+                  <ConfirmationLink className={cls}>{label}</ConfirmationLink>
+                )}
+                {i < arr.length - 1 && <ArrowRight className="size-4 text-muted" aria-hidden />}
+              </li>
+            );
+          })}
         </ol>
         <p className="mt-3 text-label text-muted">
           Highlighted = main feature flow (5 screens). Branches: pre-booking chat from the profile; post-booking Messages; provider mini-flow (Dashboard → Request →
-          Accept → Send update).
+          Accept → Send update). “Confirmation” opens the confirmation for your open request, or creates a sample request with Alex. “Booking detail” and “Care update”
+          open the seeded completed booking PN-1987.
         </p>
       </Section>
 
-      <Section id="decisions" title="5. Research → design decisions">
+      <Section id="decisions" title="6. Research → design decisions">
         <div className="flex flex-col gap-3">
           {DECISIONS.map((d) => (
             <div key={d.decision} className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[1fr_1.4fr_1fr]">
@@ -249,7 +270,7 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="feedback" title="6. Assignment 5 classmate feedback → changes">
+      <Section id="feedback" title="7. Assignment 5 feedback → before & after">
         <p className="mb-4 max-w-3xl text-body text-muted">
           Feedback from classmates who reviewed the Assignment 5 paper prototype, and how this high-fidelity version responds. Feedback is summarised in our own words (no
           verbatim quotes).
@@ -265,9 +286,63 @@ export default function Process() {
             </div>
           ))}
         </div>
+
+        <div id="before-after" className="mt-8 flex scroll-mt-20 flex-col gap-6">
+          <BeforeAfter
+            n={1}
+            title="Booking button discoverability"
+            who="Rachel"
+            feedback={FEEDBACK[0].check}
+            before="process/a5/a5-3-profile.jpg"
+            beforeAlt="Assignment 5 sketch of the sitter profile: Book button at the bottom of the content"
+            beforeNote="Book sat at the end of the profile content, below the bio, so it could scroll out of view."
+            after="process/after/booking-button.png"
+            afterAlt="Assignment 6 sitter profile with a sticky footer containing Message and Book · $28 buttons"
+            changes={[
+              "Sticky footer: “Book · $28” is always visible while scrolling the profile.",
+              "Full-width primary button with the price inside, plus Message beside it for pre-booking questions.",
+              "Service choice on the profile carries straight into the booking form.",
+            ]}
+            tryIt={{ label: "Open Alex’s profile", to: "/sitters/alex" }}
+          />
+          <BeforeAfter
+            n={2}
+            title="Price breakdown and total cost"
+            who="Jack"
+            feedback={FEEDBACK[1].check}
+            before="process/a5/a5-4-booking.jpg"
+            beforeAlt="Assignment 5 sketch of booking details: a price summary line and Total $31.00"
+            beforeNote="A single “Price summary” line and the total — it wasn’t clear what made up $31."
+            after="process/after/price-breakdown.png"
+            afterAlt="Assignment 6 booking form showing visit price $28.00, service fee $3.00 and total $31.00 CAD, with the total pinned beside Request booking"
+            changes={[
+              "Itemised: visit price $28.00 + PawNeighbor service fee $3.00 = total $31.00 CAD.",
+              "Total stays pinned next to “Request booking” in the footer.",
+              "States when you’re charged and the cancellation window; sitter sees their payout separately.",
+            ]}
+            tryIt={{ label: "Open the booking form", to: "/booking/new?sitter=alex&service=drop-in&day=0" }}
+          />
+          <BeforeAfter
+            n={3}
+            title="Photo update visibility"
+            who="Elv"
+            feedback={FEEDBACK[2].check}
+            before="process/a5/a5-6-update.jpg"
+            beforeAlt="Assignment 5 sketch of the care update screen: a photo placeholder and the sitter’s name"
+            beforeNote="The photo update appeared only on its own screen at the end of the flow; earlier screens didn’t mention it."
+            after="process/after/photo-update.png"
+            afterAlt="Assignment 6 care update with an illustrated photo of Milo and Coco, the sitter’s note and a visit checklist"
+            changes={[
+              "“Photo update included” on the profile, the booking form and the Home guide.",
+              "Booking progress tracker ends with a “Photo update” step.",
+              "Update shows photo, timestamp, note and checklist, and explains it is sent after every visit.",
+            ]}
+            tryIt={{ label: "Open a care update", to: "/bookings/PN-1987/update" }}
+          />
+        </div>
       </Section>
 
-      <Section id="test-log" title="7. Classmate test log">
+      <Section id="test-log" title="8. Classmate test log">
         <p className="mb-4 max-w-3xl text-body text-muted">
           Assignment 5 review of the paper prototype. Cells marked “Not recorded” were not captured in the Assignment 5 notes. Add a new row for each Assignment 6 session,
           including retests of these changes on the high-fidelity prototype.
@@ -305,7 +380,7 @@ export default function Process() {
         <p className="mt-3 text-caption text-muted">Feedback summarised from Assignment 5; names used as given in the course project.</p>
       </Section>
 
-      <Section id="limits" title="8. Mock data & limitations">
+      <Section id="limits" title="9. Mock data & limitations">
         <ul className="list-disc space-y-1.5 pl-5 text-body">
           <li>All sitters, reviews, ratings, prices (CAD, illustrative), verification badges and messages are fictional. Portraits and pet photos are original illustrations.</li>
           <li>No backend, accounts, payments, real notifications or maps. Bookings and messages live in this browser’s localStorage (reset from Profile).</li>

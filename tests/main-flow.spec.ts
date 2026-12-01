@@ -135,3 +135,17 @@ test("guided search: going back keeps answers and pets are required", async ({ p
   await expect(page.getByRole("alert")).toContainText("Pick at least one pet");
   await expect(page.getByRole("button", { name: /Show/ })).toBeDisabled();
 });
+
+test("process page links open the right screens", async ({ page }) => {
+  await page.goto("process");
+  await expect(page.getByRole("link", { name: /Open clickable prototype/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Assignment 5 paper wireframe/ })).toHaveCount(6);
+  await page.getByRole("link", { name: "Booking detail", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/bookings\/PN-1987$/);
+  await page.goto("process");
+  await page.getByRole("link", { name: "Care update", exact: true }).first().click();
+  await expect(page.getByText("Visit checklist")).toBeVisible();
+  await page.goto("process");
+  await page.getByRole("button", { name: "Confirmation", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Booking requested!" })).toBeVisible();
+});
