@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowRight, FlaskConical, RefreshCw } from "lucide-react";
+import { ArrowRight, FlaskConical } from "lucide-react";
 import { DocPage } from "../components/layout";
 import { Avatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
@@ -248,7 +248,7 @@ export default function Process() {
       <Section id="feedback" title="6. Assignment 5 classmate feedback → changes">
         <p className="mb-4 max-w-3xl text-body text-muted">
           Feedback from classmates who reviewed the Assignment 5 paper prototype, and how this high-fidelity version responds. Feedback is summarised in our own words (no
-          verbatim quotes). Each change still needs a retest with the new prototype.
+          verbatim quotes).
         </p>
         <div className="grid gap-3 md:grid-cols-3">
           {FEEDBACK.map((h) => (
@@ -258,11 +258,6 @@ export default function Process() {
               <p className="mt-1 text-label">{h.check}</p>
               <p className="mt-3 text-caption font-semibold text-muted uppercase">Change in Assignment 6</p>
               <p className="mt-1 text-label">{h.refinement}</p>
-              <p className="mt-auto pt-3">
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-1 text-caption font-semibold text-warning">
-                  <RefreshCw className="size-3.5" aria-hidden /> Implemented · retest pending
-                </span>
-              </p>
             </div>
           ))}
         </div>
