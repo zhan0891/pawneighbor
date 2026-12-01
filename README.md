@@ -54,7 +54,7 @@ The first `test:e2e` run may need `npx playwright install chromium`.
 
 ## Visual direction
 
-"Mint Calm" (direction A of four explored in `design-options.html`): mint/teal palette, rounded Nunito headings with Inter body, pill buttons, soft cards, and logo concept 1 ("Rounded paw"). Every control is a custom component — listbox dropdowns, day-strip date picker, slider, checkboxes, radios, switches — following WAI-ARIA patterns with keyboard support.
+"Mint Calm" (direction A of four explored in a side-by-side comparison during design): mint/teal palette, rounded Nunito headings with Inter body, pill buttons, soft cards, and logo concept 1 ("Rounded paw"). Every control is a custom component — listbox dropdowns, day-strip date picker, slider, checkboxes, radios, switches — following WAI-ARIA patterns with keyboard support.
 
 ## Tech
 
