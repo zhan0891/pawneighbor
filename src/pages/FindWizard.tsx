@@ -1,0 +1,201 @@
+import { useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { ArrowRight, Check } from "lucide-react";
+import { Screen, useBack } from "../components/layout";
+import { PetAvatar } from "../components/art";
+import { Button, DayStrip, cx } from "../components/ui";
+import { SERVICE_ICON, WINDOW_OPTIONS, dayStrip } from "../components/options";
+import { DEFAULT_FILTERS, filtersToParams, searchProviders } from "../lib/availability";
+import { OWNER, SERVICES } from "../lib/mock-data";
+import type { PetKind, ServiceId, TimeWindow } from "../lib/types";
+
+const STEPS = ["What do you need?", "When do you need it?", "Who is it for?"] as const;
+
+/** Guided search: one question per screen, then results. */
+export default function FindWizard() {
+  const navigate = useNavigate();
+  const exit = useBack("/home");
+  const [step, setStep] = useState(0);
+  const [service, setService] = useState<ServiceId>("drop-in");
+  const [day, setDay] = useState(0);
+  const [timeWindow, setTimeWindow] = useState<TimeWindow>("evening");
+  const [petIds, setPetIds] = useState(OWNER.pets.map((p) => p.id));
+
+  const pets = OWNER.pets.filter((p) => petIds.includes(p.id)).map((p) => p.kind) as PetKind[];
+  const filters = { ...DEFAULT_FILTERS, service, day, window: timeWindow, pets };
+  const count = searchProviders(filters).length;
+  const last = step === STEPS.length - 1;
+  const canNext = step !== 2 || petIds.length > 0;
+
+  const next = () => (last ? navigate(`/search?${filtersToParams(filters)}`) : setStep(step + 1));
+  const back = () => (step === 0 ? exit() : setStep(step - 1));
+
+  return (
+    <Screen
+      header={
+        <header className="shrink-0 bg-bg px-5 pt-[max(14px,env(safe-area-inset-top))] pb-3">
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={back} className="min-h-11 rounded-full px-1 text-label font-bold text-primary-pressed hover:underline">
+              {step === 0 ? "Cancel" : "Back"}
+            </button>
+            <p className="text-label font-semibold text-muted">
+              Step {step + 1} of {STEPS.length}
+            </p>
+            <span className="w-14" />
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1.5" aria-hidden>
+            {STEPS.map((_, i) => (
+              <span key={i} className={cx("h-1.5 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-line")} />
+            ))}
+          </div>
+        </header>
+      }
+      footer={
+        <div className="flex flex-col gap-2">
+          <Button size="lg" block onClick={next} disabled={!canNext}>
+            {last ? `Show ${count} ${count === 1 ? "sitter" : "sitters"}` : "Next"}
+            {!last && <ArrowRight className="size-5" aria-hidden />}
+          </Button>
+        </div>
+      }
+    >
+      <div className="px-5 pt-4 pb-8" key={step}>
+        <h1 className="animate-fade-up text-h1 font-extrabold" tabIndex={-1}>
+          {STEPS[step]}
+        </h1>
+
+        {step === 0 && (
+          <fieldset className="mt-6">
+            <legend className="sr-only">Service</legend>
+            <div className="flex flex-col gap-3">
+              {SERVICES.map((s) => {
+                const Icon = SERVICE_ICON[s.id];
+                const sel = s.id === service;
+                return (
+                  <BigOption key={s.id} selected={sel} onSelect={() => setService(s.id)} name="service">
+                    <span className={cx("flex size-12 shrink-0 items-center justify-center rounded-[14px]", sel ? "bg-primary text-white" : "bg-secondary text-primary-pressed")}>
+                      <Icon className="size-6" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-h5 font-bold">{s.name}</span>
+                      <span className="block text-label text-muted">{s.description}</span>
+                    </span>
+                  </BigOption>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
+        {step === 1 && (
+          <div className="mt-6 flex flex-col gap-6">
+            <div>
+              <p className="mb-2 text-label font-semibold">Day</p>
+              <DayStrip label="Day" days={dayStrip()} value={day} onChange={setDay} />
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-label font-semibold">Time</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {WINDOW_OPTIONS.map((w) => (
+                  <BigOption key={w.value} selected={timeWindow === w.value} onSelect={() => setTimeWindow(w.value)} name="time" compact>
+                    <span className="flex flex-col gap-1.5">
+                      <span className={cx(timeWindow === w.value ? "text-primary-pressed" : "text-muted")}>{w.icon}</span>
+                      <span className="text-h6 font-bold">{w.label}</span>
+                      <span className="text-caption text-muted">{w.value === "any" ? "Flexible" : w.sub}</span>
+                    </span>
+                  </BigOption>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
+        {step === 2 && (
+          <fieldset className="mt-6">
+            <legend className="sr-only">Pets</legend>
+            <p className="mb-4 text-body text-muted">We’ll only show sitters who care for every pet you pick.</p>
+            <div className="flex flex-col gap-3">
+              {OWNER.pets.map((p) => {
+                const sel = petIds.includes(p.id);
+                return (
+                  <label
+                    key={p.id}
+                    className={cx(
+                      "flex min-h-[76px] cursor-pointer items-center gap-4 rounded-[20px] border-[1.5px] bg-surface p-4 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/25",
+                      sel ? "border-primary bg-secondary/40" : "border-line hover:border-primary/50",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={sel}
+                      onChange={(e) => setPetIds((ids) => (e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id)))}
+                    />
+                    <PetAvatar kind={p.kind} size={48} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-h5 font-bold">{p.name}</span>
+                      <span className="block text-label text-muted">
+                        {p.kind === "cat" ? "Cat" : "Small dog"} · {p.breed}
+                      </span>
+                    </span>
+                    <Tick on={sel} />
+                  </label>
+                );
+              })}
+            </div>
+            {petIds.length === 0 && (
+              <p role="alert" className="mt-3 text-label font-medium text-error">
+                Pick at least one pet.
+              </p>
+            )}
+          </fieldset>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+function BigOption({
+  selected,
+  onSelect,
+  name,
+  compact,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  name: string;
+  compact?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label
+      className={cx(
+        "relative flex cursor-pointer items-center gap-4 rounded-[20px] border-[1.5px] bg-surface transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/25",
+        compact ? "min-h-[108px] items-start p-4" : "min-h-[84px] p-4",
+        selected ? "border-primary bg-secondary/40" : "border-line hover:border-primary/50",
+      )}
+    >
+      <input type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
+      {children}
+      <span className={cx(compact && "absolute top-3 right-3")}>
+        <Tick on={selected} round />
+      </span>
+    </label>
+  );
+}
+
+function Tick({ on, round }: { on: boolean; round?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        "flex size-6 shrink-0 items-center justify-center border-[1.5px] transition-colors",
+        round ? "rounded-full" : "rounded-[8px]",
+        on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-transparent",
+      )}
+    >
+      <Check className="size-3.5" strokeWidth={3.5} />
+    </span>
+  );
+}

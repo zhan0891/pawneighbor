@@ -4,6 +4,7 @@ import { AppShell } from "./components/layout";
 import Splash from "./pages/Splash";
 import Home from "./pages/Home";
 import Search from "./pages/Search";
+import FindWizard from "./pages/FindWizard";
 import SitterProfile from "./pages/SitterProfile";
 import BookingNew from "./pages/BookingNew";
 import BookingConfirmation from "./pages/BookingConfirmation";
@@ -36,6 +37,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Splash />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/find" element={<FindWizard />} />
         <Route path="/search" element={<Search />} />
         <Route path="/sitters/:id" element={<SitterProfile />} />
         <Route path="/booking/new" element={<BookingNew />} />

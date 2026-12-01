@@ -64,9 +64,9 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
   },
   {
     evidence: "Jason and the Maya scenario need same-day evening care.",
-    decision: "Home defaults to Drop-in · Today · Evening with Maya’s pets, so ‘Find care’ is one tap; a ‘Working late tonight?’ shortcut jumps straight to tonight’s sitters. All defaults remain editable.",
+    decision: "Home has one primary action, ‘Find a sitter’, which opens a guided search asking one question per screen (service → when → which pets) with a progress bar. A ‘Need care tonight?’ shortcut skips straight to tonight’s sitters using Maya’s defaults. Once a booking exists, Home shows it with the next step.",
     where: { label: "Home", to: "/home" },
-    tradeoff: "Defaults are tuned to the primary scenario and may need changing for other trips.",
+    tradeoff: "Three screens instead of one form adds taps, but each decision is simpler; the tonight shortcut keeps the urgent path to one tap.",
   },
   {
     evidence: "Booking state must stay coherent for both roles (Alex persona: cancellations / no-shows).",
@@ -203,6 +203,7 @@ export default function Process() {
           {[
             ["Splash", "/"],
             ["Home", "/home"],
+            ["Guided search (3 steps)", "/find"],
             ["Results + filters", "/search"],
             ["Sitter profile", "/sitters/alex"],
             ["Booking details", "/booking/new?sitter=alex&service=drop-in&day=0"],
@@ -211,7 +212,7 @@ export default function Process() {
             ["Care update", "/bookings"],
           ].map(([label, to], i, arr) => (
             <li key={label} className="flex items-center gap-2">
-              <Link to={to} className={cx("rounded-full border px-3 py-1.5 font-semibold hover:border-primary", i >= 2 && i <= 6 ? "border-primary bg-secondary text-primary-pressed" : "border-line bg-surface")}>
+              <Link to={to} className={cx("rounded-full border px-3 py-1.5 font-semibold hover:border-primary", i >= 3 && i <= 7 ? "border-primary bg-secondary text-primary-pressed" : "border-line bg-surface")}>
                 {label}
               </Link>
               {i < arr.length - 1 && <ArrowRight className="size-4 text-muted" aria-hidden />}

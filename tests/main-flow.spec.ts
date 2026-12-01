@@ -5,7 +5,14 @@ test("Maya books Alex tonight and sees the care update", async ({ page }) => {
   await expect(page.getByText("Trusted care, close to home.")).toBeVisible();
   await page.waitForURL(/\/home$/, { timeout: 5000 });
 
-  await page.getByRole("button", { name: "Find care" }).click();
+  // Guided search: one question per step
+  await page.getByRole("link", { name: "Find a sitter" }).click();
+  await expect(page.getByRole("heading", { name: "What do you need?" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "When do you need it?" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+  await page.getByRole("button", { name: "Show 3 sitters" }).click();
   await expect(page).toHaveURL(/\/search\?/);
   const cards = page.locator("main ul > li article");
   await expect(cards).toHaveCount(3);
@@ -73,7 +80,7 @@ test("Maya books Alex tonight and sees the care update", async ({ page }) => {
 
 test("deep links and empty search work", async ({ page }) => {
   await page.goto("home");
-  await expect(page.getByRole("heading", { name: "Find care near you" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Find a sitter" })).toBeVisible();
   await page.goto("search?service=drop-in&day=0&time=evening&pets=cat,small-dog&verified=1&max=20&sort=price");
   await expect(page.getByRole("heading", { name: "No sitters match" })).toBeVisible();
   await page.getByRole("button", { name: "Reset filters" }).click();
@@ -95,22 +102,36 @@ test("corrupt localStorage falls back to seed data", async ({ page }) => {
 });
 
 test("custom dropdown works with mouse and keyboard", async ({ page }) => {
-  await page.goto("home");
-  const time = page.locator("#home-time");
-  await time.click();
+  await page.goto("booking/new?sitter=alex&service=drop-in&day=0");
+  const svc = page.locator("#b-service");
+  await svc.click();
   await expect(page.getByRole("listbox")).toBeVisible();
-  await page.getByRole("option", { name: /Late/ }).click();
-  await expect(time).toContainText("Late");
+  await page.getByRole("option", { name: /Dog walking/ }).click();
+  await expect(svc).toContainText("Dog walking");
   await expect(page.getByRole("listbox")).toHaveCount(0);
   // keyboard: open, move up, select
-  await time.focus();
+  await svc.focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("listbox")).toBeVisible();
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
-  await expect(time).toContainText("Evening");
-  await expect(time).toBeFocused();
-  await time.press("Enter");
+  await expect(svc).toContainText("Drop-in visit");
+  await expect(svc).toBeFocused();
+  await svc.press("Enter");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox")).toHaveCount(0);
+});
+
+test("guided search: going back keeps answers and pets are required", async ({ page }) => {
+  await page.goto("find");
+  await page.getByText("Dog walking").click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("radio", { name: /Dog walking/ })).toBeChecked();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByText("Milo", { exact: true }).click();
+  await page.getByText("Coco", { exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Pick at least one pet");
+  await expect(page.getByRole("button", { name: /Show/ })).toBeDisabled();
 });

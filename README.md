@@ -13,7 +13,7 @@ MAD9034 Major Project · Assignment 6 (Mid-Term: Prototype), Algonquin College.
 
 > You unexpectedly need to work late tonight. Find and book a trustworthy nearby pet sitter who is available this evening. Make sure the sitter knows how to care for your pets, then check the care update.
 
-Happy path: Splash → Home → **Find care** → Results (filter/sort) → Sitter profile → **Book** → Booking details (time, pets, instructions, price breakdown) → Request sent → Booking detail → (Alex accepts via *Demo controls* or the provider view) → Care update.
+Happy path: Splash → Home → **Find a sitter** → guided search (3 steps) → Results (filter/sort) → Sitter profile → **Book** → Booking details (time, pets, instructions, price breakdown) → Request sent → Booking detail → (Alex accepts via *Demo controls* or the provider view) → Care update.
 
 The scenario always takes place "today" with a demo clock that starts at 4:20 PM Ottawa time, so the "tonight" booking works whenever the prototype is opened.
 
@@ -25,7 +25,8 @@ Profile → **Switch to provider demo** → request detail (pets, instructions, 
 | Route | Screen |
 |---|---|
 | `/` | Splash + loading → Home |
-| `/home` | Find Care (service, date, time; same-day callout; recommended sitters) |
+| `/home` | Simplified home: one “Find a sitter” action, a “Need care tonight?” shortcut, next step for an active booking, how-it-works guide |
+| `/find` | Guided search — one question per step (service → when → pets) with progress |
 | `/search` | Results + filters (service, date, time window, pet types, verified, max price, sort) — state lives in the URL so Back preserves it |
 | `/sitters/:id` | Sitter profile (verification explainer, availability, services, reviews, sticky Book / Message) |
 | `/booking/new` | Booking details (validation, price breakdown, loading/double-submit guard) |

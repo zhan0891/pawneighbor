@@ -141,7 +141,7 @@ function OwnerNav() {
   return (
     <nav aria-label="Main" className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
       <ul className="grid grid-cols-4">
-        <NavItem to="/home" icon={Search} label="Find Care" match={["/home", "/search", "/sitters", "/booking/"]} />
+        <NavItem to="/home" icon={Search} label="Find Care" match={["/home", "/find", "/search", "/sitters", "/booking/"]} />
         <NavItem to="/bookings" icon={CalendarCheck} label="Bookings" badge={upcoming} match={["/bookings"]} />
         <NavItem to="/messages" icon={MessageCircle} label="Messages" badge={unread} badgeLabel="unread" match={["/messages"]} />
         <NavItem to="/profile" icon={User} label="Profile" match={["/profile"]} />
