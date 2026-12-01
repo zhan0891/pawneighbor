@@ -36,7 +36,7 @@ Profile → **Switch to provider demo** → request detail (pets, instructions, 
 | `/profile` | Maya, My Pets, settings, role switch, reset demo data |
 | `/provider`, `/provider/requests/:id`, `/provider/requests/:id/update` | Provider dashboard, request detail, send update |
 | `/design-system` | Visual style guide with live components and computed contrast ratios |
-| `/process` | Research → decisions trace, hypotheses, test-log template, limitations |
+| `/process` | Research → decisions trace, Assignment 5 feedback → changes, test-log template, limitations |
 
 ## Run locally
 
@@ -73,6 +73,6 @@ Deployed with GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`). `
 - Prototype only: no real accounts, payments, notifications, maps or messaging; verification badges are demo content.
 - Sample "photos" are illustrations rather than photographs.
 - Acceptance and visit completion are simulated (labelled demo controls or the provider role switch).
-- No classmate usability sessions have been logged for this version yet; Assignment 5 feedback items on `/process` are hypotheses, not results.
+- Assignment 5 classmate feedback (Rachel, Jack, Elv) has been addressed; the changes have not yet been retested with this version.
 - Screen-reader testing (VoiceOver/TalkBack) has not been done; keyboard and focus behaviour were checked during development.
 - GitHub Pages serves deep links through `404.html`, so a direct link returns HTTP 404 status while still rendering the page correctly.

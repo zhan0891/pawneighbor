@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { AlertTriangle, ArrowRight, FlaskConical } from "lucide-react";
+import { ArrowRight, FlaskConical, RefreshCw } from "lucide-react";
 import { DocPage } from "../components/layout";
 import { Avatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
@@ -45,7 +45,7 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
     tradeoff: "An extra conversation adds time to a same-day task, but supports trust before handing over a key.",
   },
   {
-    evidence: "Sarah found price/time comparison difficult. (Jack hypothesis below.)",
+    evidence: "Sarah found price/time comparison difficult; Jack’s Assignment 5 feedback asked for clearer totals and fees.",
     decision: "Per-visit price on each card; full breakdown (visit + service fee = total, CAD) before the request, pinned total in the sticky footer.",
     where: { label: "Booking details", to: "/booking/new?sitter=alex&service=drop-in&day=0" },
     tradeoff: "Showing the fee up front may feel less ‘cheap’ than a teaser price, but avoids surprise.",
@@ -76,20 +76,20 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
   },
 ];
 
-const HYPOTHESES = [
+const FEEDBACK = [
   {
     who: "Rachel",
-    check: "Is the booking CTA discoverable on the profile?",
+    check: "Booking button on the sitter profile should be easier to find.",
     refinement: "Book is a full-width sticky footer button (with price) that never scrolls away; Message sits beside it.",
   },
   {
     who: "Jack",
-    check: "Are the total price and fees clear before confirmation?",
+    check: "Total price and fees need to be clear before confirming.",
     refinement: "Itemised breakdown (visit + service fee = total CAD) plus the total pinned beside the Request button; the sitter sees their payout separately.",
   },
   {
     who: "Elv",
-    check: "Is the automatic photo-update behaviour clear?",
+    check: "It wasn’t clear that photo updates are sent automatically after a visit.",
     refinement: "“Photo update included” appears on the profile, booking form and booking progress tracker, and the update screen explains when updates are sent.",
   },
 ];
@@ -245,26 +245,31 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="hypotheses" title="6. Assignment 5 feedback — hypotheses, not results">
-        <p className="mb-4 flex items-start gap-2 rounded-card border border-[#F5D08A] bg-warning-soft p-4 text-label text-ink">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
-          The notes below were drafted before testing and are <strong>not verified observations</strong>. They are things to check in the next classmate test. No quotes,
-          completion rates or results are claimed.
+      <Section id="feedback" title="6. Assignment 5 classmate feedback → changes">
+        <p className="mb-4 max-w-3xl text-body text-muted">
+          Feedback from classmates who reviewed the Assignment 5 paper prototype, and how this high-fidelity version responds. Feedback is summarised in our own words (no
+          verbatim quotes). Each change still needs a retest with the new prototype.
         </p>
         <div className="grid gap-3 md:grid-cols-3">
-          {HYPOTHESES.map((h) => (
-            <div key={h.who} className="rounded-card border border-line bg-surface p-4">
-              <p className="text-h6 font-bold">Check with {h.who}</p>
+          {FEEDBACK.map((h) => (
+            <div key={h.who} className="flex flex-col rounded-card border border-line bg-surface p-4">
+              <p className="text-h6 font-bold">{h.who}</p>
+              <p className="mt-1 text-caption font-semibold text-muted uppercase">Feedback</p>
               <p className="mt-1 text-label">{h.check}</p>
-              <p className="mt-3 text-caption font-semibold text-muted uppercase">Proposed refinement (implemented)</p>
+              <p className="mt-3 text-caption font-semibold text-muted uppercase">Change in Assignment 6</p>
               <p className="mt-1 text-label">{h.refinement}</p>
+              <p className="mt-auto pt-3">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-1 text-caption font-semibold text-warning">
+                  <RefreshCw className="size-3.5" aria-hidden /> Implemented · retest pending
+                </span>
+              </p>
             </div>
           ))}
         </div>
       </Section>
 
       <Section id="test-log" title="7. Classmate test log (template)">
-        <p className="mb-4 text-body text-muted">Fill in after each real session (with the participant’s permission to use their name or an alias). Keep the hypotheses above separate.</p>
+        <p className="mb-4 text-body text-muted">Fill in after each Assignment 6 session (with the participant’s permission to use their name or an alias), including retests of the changes above.</p>
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[960px] text-left text-label">
             <thead className="bg-bg text-muted">
