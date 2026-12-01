@@ -93,3 +93,24 @@ test("corrupt localStorage falls back to seed data", async ({ page }) => {
   await page.getByRole("tab", { name: /Past/ }).click();
   await expect(page.getByText("PN-1987")).toBeVisible();
 });
+
+test("custom dropdown works with mouse and keyboard", async ({ page }) => {
+  await page.goto("home");
+  const time = page.locator("#home-time");
+  await time.click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: /Late/ }).click();
+  await expect(time).toContainText("Late");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  // keyboard: open, move up, select
+  await time.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(time).toContainText("Evening");
+  await expect(time).toBeFocused();
+  await time.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+});

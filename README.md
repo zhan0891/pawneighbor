@@ -52,6 +52,10 @@ npm run test:e2e     # Playwright: main flow, deep links, empty state, corrupt s
 
 The first `test:e2e` run may need `npx playwright install chromium`.
 
+## Visual direction
+
+"Mint Calm" (direction A of four explored in `design-options.html`): mint/teal palette, rounded Nunito headings with Inter body, pill buttons, soft cards, and logo concept 1 ("Rounded paw"). Every control is a custom component — listbox dropdowns, day-strip date picker, slider, checkboxes, radios, switches — following WAI-ARIA patterns with keyboard support.
+
 ## Tech
 
 Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router + Lucide icons. Shared typed mock data in `src/lib/mock-data.ts`; app state in a React context persisted to `localStorage` under a versioned key (`pawneighbor:state`), with fallback to seed data if storage is missing or corrupt. Reset from Profile or the desktop side panel.
@@ -60,7 +64,7 @@ Deployed with GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`). `
 
 ## Credits
 
-- Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and [Inter](https://rsms.me/inter/) via Fontsource, SIL Open Font License 1.1.
+- Fonts: [Nunito](https://fonts.google.com/specimen/Nunito) and [Inter](https://rsms.me/inter/) via Fontsource, SIL Open Font License 1.1.
 - Icons: [Lucide](https://lucide.dev), ISC License.
 - Logo, portraits and pet illustrations: original SVG artwork made for this prototype. No photographs of real people are used.
 

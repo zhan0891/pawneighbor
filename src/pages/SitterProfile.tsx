@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { BadgeCheck, Camera, Check, Clock, Heart, Info, MapPin, MessageCircle, Repeat, ShieldAlert, Star } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Avatar } from "../components/art";
-import { Button, ButtonLink, Card, IconButton, Modal, Rating, SectionTitle, VerifiedBadge, cx } from "../components/ui";
+import { Button, ButtonLink, Card, IconButton, Modal, RadioDot, Rating, SectionTitle, VerifiedBadge, cx } from "../components/ui";
 import { availabilityLabel, paramsToFilters } from "../lib/availability";
 import { PET_KIND_LABEL, SERVICES, providerById } from "../lib/mock-data";
 import { money, priceFor } from "../lib/pricing";
@@ -44,7 +44,7 @@ export default function SitterProfile() {
       }
       footer={
         <div className="flex items-center gap-3">
-          <ButtonLink to={`/messages/${p.id}`} variant="secondary" size="lg" icon={<MessageCircle className="size-5" aria-hidden />} className="px-4">
+          <ButtonLink to={`/messages/${p.id}`} variant="secondary" size="lg" icon={<MessageCircle className="size-5" aria-hidden />} className="px-5" aria-label={`Message ${p.firstName}`}>
             Message
           </ButtonLink>
           <ButtonLink to={bookHref} size="lg" block aria-disabled={!price} onClick={(e) => !price && e.preventDefault()}>
@@ -71,7 +71,7 @@ export default function SitterProfile() {
         </section>
 
         {/* Trust stats */}
-        <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface py-3 text-center">
+        <dl className="grid grid-cols-3 divide-x divide-line rounded-card bg-surface py-3.5 text-center shadow-card">
           <div>
             <dt className="text-caption text-muted">Experience</dt>
             <dd className="text-h5 font-bold">{p.years} yrs</dd>
@@ -126,19 +126,13 @@ export default function SitterProfile() {
                   <li key={s.id}>
                     <label
                       className={cx(
-                        "flex cursor-pointer items-center gap-3 rounded-card border p-3.5 transition-colors",
+                        "flex cursor-pointer items-center gap-3 rounded-card border-[1.5px] p-3.5 transition-colors",
                         pr == null && "cursor-not-allowed opacity-60",
-                        sel ? "border-primary bg-secondary/50" : "border-line bg-surface hover:border-primary/60",
+                        sel ? "border-primary bg-secondary/50" : "border-line bg-surface hover:border-primary/50",
                       )}
                     >
-                      <input
-                        type="radio"
-                        name="service"
-                        className="size-5 accent-primary"
-                        checked={sel}
-                        disabled={pr == null}
-                        onChange={() => setService(s.id)}
-                      />
+                      <input type="radio" name="service" className="peer sr-only" checked={sel} disabled={pr == null} onChange={() => setService(s.id)} />
+                      <RadioDot />
                       <span className="min-w-0 flex-1">
                         <span className="block text-h6 font-bold">{s.name}</span>
                         <span className="block text-caption text-muted">{s.description}</span>
@@ -170,7 +164,7 @@ export default function SitterProfile() {
                     </p>
                     <span className="flex items-center gap-0.5" aria-label={`${r.rating} out of 5 stars`}>
                       {Array.from({ length: 5 }, (_, i) => (
-                        <Star key={i} className={cx("size-3.5", i < r.rating ? "fill-accent text-[#B45309]" : "text-line-strong")} aria-hidden />
+                        <Star key={i} className={cx("size-3.5", i < r.rating ? "fill-accent text-accent" : "text-line-strong")} aria-hidden />
                       ))}
                     </span>
                   </div>

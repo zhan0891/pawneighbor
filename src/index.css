@@ -2,29 +2,32 @@
 
 /* ---------- Design tokens (documented on /design-system) ---------- */
 @theme {
-  --color-primary: #0f766e;
-  --color-primary-hover: #0b554f;
-  --color-primary-pressed: #084c46;
-  --color-secondary: #ccfbf1;
+  /* Direction A · Mint Calm */
+  --color-primary: #0e7c6b;
+  --color-primary-hover: #0b6558;
+  --color-primary-pressed: #0b5e52;
+  --color-secondary: #d7f3ec;
+  --color-secondary-strong: #b4e9dc;
   --color-accent: #f59e0b;
   --color-accent-soft: #fef3c7;
-  --color-bg: #f9faf6;
+  --color-bg: #f6f8f5;
   --color-surface: #ffffff;
-  --color-ink: #131717;
-  --color-muted: #596363;
-  --color-line: #dce1df;
-  --color-line-strong: #7a8582;
+  --color-chip: #eef2f0;
+  --color-ink: #16201d;
+  --color-muted: #5a6763;
+  --color-line: #e3e9e6;
+  --color-line-strong: #86948f;
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
   --color-warning: #b45309;
   --color-warning-soft: #fef3c7;
   --color-error: #b91c1c;
   --color-error-soft: #fee2e2;
-  --color-disabled-bg: #e5e7eb;
+  --color-disabled-bg: #e9edeb;
   --color-disabled-text: #6b7280;
-  --color-focus: #0f766e;
+  --color-focus: #0e7c6b;
 
-  --font-heading: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Nunito Variable", "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --text-h1: 28px;
@@ -46,19 +49,26 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
 
-  --radius-btn: 14px;
-  --radius-field: 12px;
-  --radius-card: 16px;
+  --radius-btn: 999px;
+  --radius-field: 14px;
+  --radius-card: 18px;
+  --radius-hero: 24px;
 
-  --shadow-card: 0 1px 2px rgb(19 23 23 / 0.04), 0 4px 16px rgb(19 23 23 / 0.06);
-  --shadow-float: 0 -1px 0 rgb(19 23 23 / 0.06), 0 -8px 24px rgb(19 23 23 / 0.06);
-  --shadow-phone: 0 30px 80px rgb(19 23 23 / 0.18), 0 0 0 1px rgb(19 23 23 / 0.06);
+  --shadow-card: 0 2px 10px rgb(22 32 29 / 0.05);
+  --shadow-pop: 0 12px 32px rgb(22 32 29 / 0.16), 0 0 0 1px rgb(22 32 29 / 0.06);
+  --shadow-float: 0 -6px 20px rgb(22 32 29 / 0.05);
+  --shadow-phone: 0 30px 80px rgb(22 32 29 / 0.18), 0 0 0 1px rgb(22 32 29 / 0.06);
 
+  --animate-menu: menu-in 0.14s ease-out both;
   --animate-pop: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --animate-fade-up: fade-up 0.45s ease-out both;
   --animate-bounce-soft: bounce-soft 1.2s ease-in-out infinite;
 }
 
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes pop {
   from { opacity: 0; transform: scale(0.85); }
   to { opacity: 1; transform: scale(1); }
@@ -88,11 +98,11 @@
     border-radius: 6px;
   }
   ::selection { background: var(--color-secondary); }
-  dialog::backdrop { background: rgb(19 23 23 / 0.45); }
+  dialog::backdrop { background: rgb(22 32 29 / 0.42); }
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eef1ef 0px, #f7f8f7 80px, #eef1ef 160px);
+  background: linear-gradient(90deg, #eef2f0 0px, #f7f9f8 80px, #eef2f0 160px);
   background-size: 400px 100%;
   animation: shimmer 1.2s linear infinite;
 }

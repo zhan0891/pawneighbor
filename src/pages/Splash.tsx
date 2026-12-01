@@ -19,8 +19,8 @@ export default function Splash() {
   return (
     <div className="relative flex h-full flex-col items-center justify-center bg-primary px-8 text-center text-white">
       <div className="flex animate-pop flex-col items-center">
-        <LogoMark size={96} inverted className="drop-shadow-lg" />
-        <h1 className="mt-6 text-[34px] leading-10">
+        <LogoMark size={104} inverted className="drop-shadow-[0_16px_30px_rgb(0_0_0/0.18)]" />
+        <h1 className="mt-6 text-[38px] leading-[44px]">
           <Wordmark tone="light" />
         </h1>
         <p className="mt-2 text-h5 font-medium text-white/90">Trusted care, close to home.</p>

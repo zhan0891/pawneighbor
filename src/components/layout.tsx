@@ -9,12 +9,12 @@ import { formatInstantTime } from "../lib/time";
 /** Centered phone frame on desktop, full-bleed on mobile, plus a desktop side panel. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#EEF2EF] md:flex md:items-center md:justify-center md:gap-12 md:p-8">
+    <div className="min-h-dvh bg-[#E9EEEB] md:flex md:items-center md:justify-center md:gap-12 md:p-8">
       <DesktopPanel />
       <div
         className={cx(
           "relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-bg",
-          "md:mx-0 md:h-[844px] md:max-h-[calc(100dvh-4rem)] md:w-[390px] md:shrink-0 md:rounded-[44px] md:border-[10px] md:border-[#1C2321] md:shadow-phone",
+          "md:mx-0 md:h-[844px] md:max-h-[calc(100dvh-4rem)] md:w-[390px] md:shrink-0 md:rounded-[44px] md:border-[10px] md:border-[#16201D] md:shadow-phone",
         )}
       >
         {children}
@@ -35,8 +35,8 @@ function DesktopPanel() {
         <h1 className="mt-1 text-h2 font-extrabold">Clickable high-fidelity prototype</h1>
         <p className="mt-2 text-body text-muted">A local pet care marketplace for busy owners in Ottawa. All people, prices, reviews and messages are fictional demo data.</p>
       </div>
-      <div className="rounded-card border border-line bg-surface p-4">
-        <p className="text-label font-semibold">Test task</p>
+      <div className="rounded-card bg-surface p-4 shadow-card">
+        <p className="text-label font-bold">Test task</p>
         <p className="mt-1 text-label text-muted">
           “You unexpectedly need to work late tonight. Find and book a trustworthy nearby pet sitter who is available this evening. Make sure the sitter knows how to care for your pets, then check the care update.”
         </p>
@@ -112,15 +112,15 @@ export function Screen({
     <div className="flex h-full min-h-0 flex-col">
       {header ??
         (title && (
-          <header className="z-10 flex min-h-14 shrink-0 items-center gap-1 border-b border-line/70 bg-bg/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur">
+          <header className="z-10 flex min-h-14 shrink-0 items-center gap-1 bg-bg/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur">
             {back ? (
-              <IconButton label="Back" onClick={goBack}>
+              <IconButton label="Back" onClick={goBack} className="border border-line bg-surface">
                 <ChevronLeft className="size-6" aria-hidden />
               </IconButton>
             ) : (
               <span className="w-3" />
             )}
-            <h1 className="min-w-0 flex-1 truncate text-h5 font-bold">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate pl-1.5 text-h4 font-extrabold">{title}</h1>
             <div className="flex items-center">{right}</div>
           </header>
         ))}
@@ -139,7 +139,7 @@ function OwnerNav() {
   const unread = state.conversations.reduce((n, c) => n + unreadCount(c), 0);
   const upcoming = state.bookings.filter((b) => b.status === "pending" || b.status === "confirmed").length;
   return (
-    <nav aria-label="Main" className="pb-safe z-10 shrink-0 border-t border-line bg-surface pt-1.5">
+    <nav aria-label="Main" className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
       <ul className="grid grid-cols-4">
         <NavItem to="/home" icon={Search} label="Find Care" match={["/home", "/search", "/sitters", "/booking/"]} />
         <NavItem to="/bookings" icon={CalendarCheck} label="Bookings" badge={upcoming} match={["/bookings"]} />
@@ -154,7 +154,7 @@ function ProviderNav() {
   const { setRole } = useStore();
   const navigate = useNavigate();
   return (
-    <nav aria-label="Provider" className="pb-safe z-10 shrink-0 border-t border-line bg-surface pt-1.5">
+    <nav aria-label="Provider" className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
       <ul className="grid grid-cols-2">
         <NavItem to="/provider" icon={ClipboardList} label="Requests" match={["/provider"]} />
         <li>
@@ -164,9 +164,11 @@ function ProviderNav() {
               setRole("owner");
               navigate("/profile");
             }}
-            className="flex min-h-13 w-full flex-col items-center justify-center gap-0.5 text-caption font-medium text-muted hover:text-ink"
+            className="flex min-h-13 w-full flex-col items-center justify-center gap-1 text-caption font-semibold text-muted hover:text-ink"
           >
-            <ArrowLeftRight className="size-6" aria-hidden strokeWidth={1.75} />
+            <span className="flex h-8 w-14 items-center justify-center">
+              <ArrowLeftRight className="size-[22px]" aria-hidden strokeWidth={1.85} />
+            </span>
             Owner view
           </button>
         </li>
@@ -198,21 +200,20 @@ function NavItem({
         to={to}
         aria-current={active ? "page" : undefined}
         className={cx(
-          "relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-field text-caption font-medium transition-colors",
-          active ? "text-primary" : "text-muted hover:text-ink",
+          "relative flex min-h-13 flex-col items-center justify-center gap-1 rounded-field text-caption font-semibold transition-colors",
+          active ? "text-primary-pressed" : "text-muted hover:text-ink",
         )}
       >
-        <span className="relative">
-          <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+        <span className={cx("relative flex h-8 w-14 items-center justify-center rounded-full transition-colors", active && "bg-secondary")}>
+          <Icon className="size-[22px]" aria-hidden strokeWidth={active ? 2.25 : 1.85} />
           {!!badge && (
-            <span className="absolute -top-1.5 -right-2.5 min-w-5 rounded-full bg-error px-1 text-center text-[11px] leading-5 font-bold text-white">
+            <span className="absolute -top-1 right-1 min-w-5 rounded-full bg-error px-1 text-center text-[11px] leading-5 font-bold text-white ring-2 ring-surface">
               {badge}
               <span className="sr-only"> {badgeLabel}</span>
             </span>
           )}
         </span>
-        <span className={cx(active && "font-semibold")}>{label}</span>
-        {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" aria-hidden />}
+        <span className={cx(active && "font-bold")}>{label}</span>
       </NavLink>
     </li>
   );
@@ -224,7 +225,7 @@ function Toasts() {
     <div aria-live="polite" role="status" className="pointer-events-none absolute inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
       {toasts.map((t) => (
         <div key={t.id} className="flex animate-fade-up items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-label font-medium text-white shadow-lg">
-          <CheckCircle2 className="size-4 text-[#5EEAD4]" aria-hidden /> {t.text}
+          <CheckCircle2 className="size-4 text-secondary-strong" aria-hidden /> {t.text}
         </div>
       ))}
     </div>

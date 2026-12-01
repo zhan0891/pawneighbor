@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Camera, Lock } from "lucide-react";
+import { Building2, Camera, DoorOpen, KeyRound, Lock } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Avatar, PetAvatar } from "../components/art";
 import { PriceRows } from "../components/cards";
-import { Button, Card, Checkbox, Chip, DemoNote, Field, Rating, Select, TextArea, VerifiedBadge, cx } from "../components/ui";
+import { Button, Card, Checkbox, Chip, DayStrip, DemoNote, Dropdown, Field, Rating, TextArea, VerifiedBadge, cx } from "../components/ui";
+import { dayStrip, serviceOptions } from "../components/options";
 import { availableOn, slotsFor } from "../lib/availability";
-import { OWNER, SERVICES, providerById, serviceById } from "../lib/mock-data";
+import { OWNER, providerById, serviceById } from "../lib/mock-data";
 import { priceFor } from "../lib/pricing";
 import { useStore } from "../lib/store";
 import { dayLabel, dayOffsetISO, formatTime, fromMinutes, toMinutes } from "../lib/time";
@@ -14,7 +15,11 @@ import type { ServiceId } from "../lib/types";
 import NotFound from "./NotFound";
 
 export const DEFAULT_INSTRUCTIONS = "Feed Milo at 7 PM. Keep the front door closed. Coco needs a short walk.";
-const ACCESS_OPTIONS = ["Lockbox by the side door (code shared after confirmation)", "Concierge will let you in", "I'll be home to meet you"];
+const ACCESS_OPTIONS = [
+  { value: "Lockbox by the side door (code shared after confirmation)", label: "Lockbox by the side door", sub: "Code shared after confirmation", icon: <KeyRound className="size-[18px]" aria-hidden /> },
+  { value: "Concierge will let you in", label: "Concierge", sub: "Front desk lets the sitter in", icon: <Building2 className="size-[18px]" aria-hidden /> },
+  { value: "I'll be home to meet you", label: "I'll be home", sub: "Meet the sitter at the door", icon: <DoorOpen className="size-[18px]" aria-hidden /> },
+];
 
 export default function BookingNew() {
   const [params] = useSearchParams();
@@ -32,7 +37,7 @@ export default function BookingNew() {
   const [start, setStart] = useState<string>(() => (slots.includes("19:00") ? "19:00" : (slots[0] ?? "")));
   const [petIds, setPetIds] = useState(OWNER.pets.map((x) => x.id));
   const [instructions, setInstructions] = useState(DEFAULT_INSTRUCTIONS);
-  const [access, setAccess] = useState(ACCESS_OPTIONS[0]);
+  const [access, setAccess] = useState(ACCESS_OPTIONS[0].value);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -122,46 +127,34 @@ export default function BookingNew() {
           </div>
         </Card>
 
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-          <Field label="Service" htmlFor="b-service">
-            <Select
-              id="b-service"
-              value={service}
-              onChange={(e) => {
-                const s = e.target.value as ServiceId;
-                setService(s);
-                changeSlotSource(s, day);
-              }}
-            >
-              {SERVICES.filter((s) => p.prices[s.id] != null).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Date" htmlFor="b-day">
-            <Select
-              id="b-day"
-              value={day}
-              onChange={(e) => {
-                const d = Number(e.target.value);
-                setDay(d);
-                changeSlotSource(service, d);
-              }}
-            >
-              {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-                <option key={d} value={d} disabled={!availableOn(p, d)}>
-                  {d === 0 ? "Today" : dayLabel(d)}
-                  {!availableOn(p, d) ? " (unavailable)" : ""}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <Field label="Service" htmlFor="b-service">
+          <Dropdown
+            id="b-service"
+            labelledBy="b-service-label"
+            value={service}
+            onChange={(sv) => {
+              setService(sv);
+              changeSlotSource(sv, day);
+            }}
+            options={serviceOptions((id) => p.prices[id] != null)}
+          />
+        </Field>
+
+        <div>
+          <p className="mb-2 text-label font-semibold">Date</p>
+          <DayStrip
+            label="Date"
+            days={dayStrip((d) => !availableOn(p, d))}
+            value={day}
+            onChange={(d) => {
+              setDay(d);
+              changeSlotSource(service, d);
+            }}
+          />
         </div>
 
         <fieldset aria-describedby="time-help" aria-invalid={!!errors.time || undefined}>
-          <legend className="mb-1 text-label font-medium">
+          <legend className="mb-1 text-label font-semibold">
             Visit start time <span className="font-normal text-muted">· {svc.durationMin >= 60 ? `${svc.durationMin / 60} hours` : `${svc.durationMin} min`}</span>
           </legend>
           <p id="time-help" className="mb-2 text-caption text-muted">
@@ -195,8 +188,8 @@ export default function BookingNew() {
         </fieldset>
 
         <fieldset aria-invalid={!!errors.pets || undefined}>
-          <legend className="mb-1 text-label font-medium">Pets</legend>
-          <div className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-3.5">
+          <legend className="mb-1 text-label font-semibold">Pets</legend>
+          <div className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 shadow-card">
             {OWNER.pets.map((pet) => (
               <Checkbox
                 key={pet.id}
@@ -233,14 +226,10 @@ export default function BookingNew() {
         </Field>
 
         <Field label="Home access" htmlFor="b-access" helper="Access details are only shared once the sitter accepts.">
-          <Select id="b-access" value={access} onChange={(e) => setAccess(e.target.value)}>
-            {ACCESS_OPTIONS.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </Select>
+          <Dropdown id="b-access" labelledBy="b-access-label" value={access} onChange={setAccess} options={ACCESS_OPTIONS} />
         </Field>
 
-        <section aria-labelledby="price-h" className="rounded-card border border-line bg-surface p-4">
+        <section aria-labelledby="price-h" className="rounded-card bg-surface p-4 shadow-card">
           <h2 id="price-h" className="mb-3 text-h5 font-bold">
             Price breakdown
           </h2>

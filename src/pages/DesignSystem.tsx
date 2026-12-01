@@ -4,7 +4,9 @@ import { DocPage } from "../components/layout";
 import { LogoMark, Logo, Wordmark } from "../components/brand";
 import { Avatar, CarePhoto, PetAvatar } from "../components/art";
 import { SitterCard } from "../components/cards";
-import { Button, Card, Checkbox, Chip, Field, Modal, Rating, Select, StatusBadge, TextArea, TextInput, Toggle, VerifiedBadge, cx } from "../components/ui";
+import { Button, Card, Checkbox, Chip, DayStrip, Dropdown, Field, Modal, RadioDot, Rating, Slider, StatusBadge, TextArea, TextInput, Toggle, VerifiedBadge, cx } from "../components/ui";
+import { SORT_OPTIONS, WINDOW_OPTIONS, dayStrip } from "../components/options";
+import type { SortKey, TimeWindow } from "../lib/types";
 import { PROVIDERS } from "../lib/mock-data";
 
 // ---- WCAG contrast (computed live from the HEX values shown) ----
@@ -18,54 +20,54 @@ export function contrast(a: string, b: string) {
 }
 
 const COLORS: { token: string; hex: string; use: string }[] = [
-  { token: "primary", hex: "#0F766E", use: "Main CTA, active tab, links" },
-  { token: "primary-hover", hex: "#0B554F", use: "Primary button hover" },
-  { token: "primary-pressed", hex: "#084C46", use: "Pressed state; text on soft teal" },
-  { token: "secondary", hex: "#CCFBF1", use: "Soft teal surface, selected chips" },
-  { token: "accent", hex: "#F59E0B", use: "Decorative only (stars, highlights) — dark text on top" },
-  { token: "background", hex: "#F9FAF6", use: "App background" },
-  { token: "surface", hex: "#FFFFFF", use: "Cards, fields, sheets" },
-  { token: "text", hex: "#131717", use: "Primary text" },
-  { token: "muted", hex: "#596363", use: "Secondary text, captions" },
-  { token: "border", hex: "#DCE1DF", use: "Card borders, dividers (decorative)" },
-  { token: "border-strong", hex: "#7A8582", use: "Input borders (meaningful UI boundary)" },
+  { token: "primary", hex: "#0E7C6B", use: "Main CTA, active states, hero" },
+  { token: "primary-hover", hex: "#0B6558", use: "Primary button hover" },
+  { token: "primary-pressed", hex: "#0B5E52", use: "Pressed state; text on mint surfaces" },
+  { token: "secondary (mint)", hex: "#D7F3EC", use: "Selected chips, badges, soft buttons" },
+  { token: "secondary-strong", hex: "#B4E9DC", use: "Soft button hover" },
+  { token: "accent", hex: "#F59E0B", use: "Stars and highlights only (decorative)" },
+  { token: "background", hex: "#F6F8F5", use: "App background" },
+  { token: "surface", hex: "#FFFFFF", use: "Cards, fields, sheets, menus" },
+  { token: "chip", hex: "#EEF2F0", use: "Neutral chips, tracks, notes" },
+  { token: "text", hex: "#16201D", use: "Primary text" },
+  { token: "muted", hex: "#5A6763", use: "Secondary text, captions" },
+  { token: "border", hex: "#E3E9E6", use: "Card borders, dividers (decorative)" },
+  { token: "border-strong", hex: "#86948F", use: "Input & control borders" },
   { token: "success", hex: "#15803D", use: "Completed, available" },
   { token: "warning", hex: "#B45309", use: "Pending, attention" },
   { token: "error", hex: "#B91C1C", use: "Errors, destructive" },
-  { token: "disabled-bg", hex: "#E5E7EB", use: "Disabled surface" },
+  { token: "disabled-bg", hex: "#E9EDEB", use: "Disabled surface" },
   { token: "disabled-text", hex: "#6B7280", use: "Disabled label" },
-  { token: "focus", hex: "#0F766E", use: "2px focus ring, 2px offset" },
 ];
 
 const PAIRS: { fg: string; bg: string; label: string; need: number; kind: string }[] = [
-  { fg: "#FFFFFF", bg: "#0F766E", label: "White on primary (button label)", need: 4.5, kind: "Text" },
-  { fg: "#FFFFFF", bg: "#0B554F", label: "White on primary-hover", need: 4.5, kind: "Text" },
-  { fg: "#131717", bg: "#F9FAF6", label: "Text on background", need: 4.5, kind: "Text" },
-  { fg: "#596363", bg: "#F9FAF6", label: "Muted on background", need: 4.5, kind: "Text" },
-  { fg: "#596363", bg: "#FFFFFF", label: "Muted on surface", need: 4.5, kind: "Text" },
-  { fg: "#0F766E", bg: "#FFFFFF", label: "Primary link on surface", need: 4.5, kind: "Text" },
-  { fg: "#084C46", bg: "#CCFBF1", label: "Primary-pressed on secondary (chips, badges)", need: 4.5, kind: "Text" },
-  { fg: "#131717", bg: "#F59E0B", label: "Text on accent", need: 4.5, kind: "Text" },
+  { fg: "#FFFFFF", bg: "#0E7C6B", label: "White on primary (buttons, hero)", need: 4.5, kind: "Text" },
+  { fg: "#FFFFFF", bg: "#0B6558", label: "White on primary-hover", need: 4.5, kind: "Text" },
+  { fg: "#16201D", bg: "#F6F8F5", label: "Text on background", need: 4.5, kind: "Text" },
+  { fg: "#5A6763", bg: "#F6F8F5", label: "Muted on background", need: 4.5, kind: "Text" },
+  { fg: "#5A6763", bg: "#FFFFFF", label: "Muted on surface", need: 4.5, kind: "Text" },
+  { fg: "#0B5E52", bg: "#D7F3EC", label: "Primary-pressed on mint (chips, badges, soft buttons)", need: 4.5, kind: "Text" },
+  { fg: "#0E7C6B", bg: "#FFFFFF", label: "Primary on surface (icons, links)", need: 4.5, kind: "Text" },
+  { fg: "#5A6763", bg: "#EEF2F0", label: "Muted on chip", need: 4.5, kind: "Text" },
   { fg: "#15803D", bg: "#DCFCE7", label: "Success on success-soft", need: 4.5, kind: "Text" },
   { fg: "#B45309", bg: "#FEF3C7", label: "Warning on warning-soft", need: 4.5, kind: "Text" },
   { fg: "#B91C1C", bg: "#FEE2E2", label: "Error on error-soft", need: 4.5, kind: "Text" },
-  { fg: "#B91C1C", bg: "#FFFFFF", label: "Error text on surface", need: 4.5, kind: "Text" },
-  { fg: "#7A8582", bg: "#FFFFFF", label: "Input border on surface", need: 3, kind: "UI" },
-  { fg: "#0F766E", bg: "#F9FAF6", label: "Focus ring on background", need: 3, kind: "UI" },
-  { fg: "#DCE1DF", bg: "#FFFFFF", label: "Card border (decorative; card also has shadow)", need: 0, kind: "Decorative" },
-  { fg: "#F59E0B", bg: "#FFFFFF", label: "Accent star icon (paired with numeric rating text)", need: 0, kind: "Decorative" },
-  { fg: "#6B7280", bg: "#E5E7EB", label: "Disabled label (exempt under WCAG 1.4.3)", need: 0, kind: "Exempt" },
+  { fg: "#86948F", bg: "#FFFFFF", label: "Field / control border on surface", need: 3, kind: "UI" },
+  { fg: "#0E7C6B", bg: "#F6F8F5", label: "Focus ring & selected border on background", need: 3, kind: "UI" },
+  { fg: "#E3E9E6", bg: "#FFFFFF", label: "Card border (decorative; card also has shadow)", need: 0, kind: "Decorative" },
+  { fg: "#F59E0B", bg: "#FFFFFF", label: "Star icon (always paired with numeric rating)", need: 0, kind: "Decorative" },
+  { fg: "#6B7280", bg: "#E9EDEB", label: "Disabled label (exempt under WCAG 1.4.3)", need: 0, kind: "Exempt" },
 ];
 
 const TYPE: { tag: string; spec: string; cls: string; font: string }[] = [
-  { tag: "H1", spec: "28/36 · Bold 700", cls: "text-h1 font-bold", font: "Manrope" },
-  { tag: "H2", spec: "22/28 · Semibold 600 (ExtraBold for screen titles)", cls: "text-h2 font-semibold", font: "Manrope" },
-  { tag: "H3", spec: "20/26 · Semibold 600", cls: "text-h3 font-semibold", font: "Manrope" },
-  { tag: "H4", spec: "18/24 · Semibold 600", cls: "text-h4 font-semibold", font: "Manrope" },
-  { tag: "H5", spec: "16/22 · Semibold 600", cls: "text-h5 font-semibold", font: "Manrope" },
-  { tag: "H6", spec: "14/20 · Semibold 600", cls: "text-h6 font-semibold", font: "Manrope" },
+  { tag: "H1", spec: "28/36 · ExtraBold 800", cls: "text-h1 font-extrabold", font: "Nunito" },
+  { tag: "H2", spec: "22/28 · ExtraBold 800", cls: "text-h2 font-extrabold", font: "Nunito" },
+  { tag: "H3", spec: "20/26 · ExtraBold 800", cls: "text-h3 font-extrabold", font: "Nunito" },
+  { tag: "H4", spec: "18/24 · ExtraBold 800", cls: "text-h4 font-extrabold", font: "Nunito" },
+  { tag: "H5", spec: "16/22 · Bold 700", cls: "text-h5 font-bold", font: "Nunito" },
+  { tag: "H6", spec: "14/20 · Bold 700", cls: "text-h6 font-bold", font: "Nunito" },
   { tag: "Body", spec: "15/22 · Regular 400", cls: "font-sans text-body", font: "Inter" },
-  { tag: "Label", spec: "14/20 · Medium 500", cls: "font-sans text-label font-medium", font: "Inter" },
+  { tag: "Label", spec: "14/20 · Semibold 600", cls: "font-sans text-label font-semibold", font: "Inter" },
   { tag: "Caption", spec: "12/16 · Regular 400", cls: "font-sans text-caption", font: "Inter" },
 ];
 
@@ -74,6 +76,10 @@ export default function DesignSystem() {
   const [toggle, setToggle] = useState(true);
   const [chip, setChip] = useState("Drop-in visit");
   const [loading, setLoading] = useState(false);
+  const [win, setWin] = useState<TimeWindow>("evening");
+  const [sort, setSort] = useState<SortKey>("recommended");
+  const [day, setDay] = useState(0);
+  const [price, setPrice] = useState(40);
 
   return (
     <DocPage
@@ -103,9 +109,9 @@ export default function DesignSystem() {
           </Specimen>
         </div>
         <p className="mt-4 max-w-3xl text-body text-muted">
-          The mark combines a house outline with a paw print — care that happens <em>in your home</em>, by someone <em>nearby</em>. The amber dot is a small
-          “neighbour light” accent. Wordmark: Manrope ExtraBold, “Neighbor” in primary teal. Tagline: <strong className="text-ink">Trusted care, close to home.</strong>{" "}
-          The splash screen uses the inverted logo on primary teal (white on #0F766E = {contrast("#FFFFFF", "#0F766E").toFixed(2)}:1).
+          Logo concept 1, “Rounded paw”: a full, soft paw print in a 20 px-radius squircle. One simple shape that stays legible at 16 px and matches the rounded UI.
+          Wordmark: lowercase “pawneighbor” in Nunito ExtraBold, “neighbor” in primary. Tagline: <strong className="text-ink">Trusted care, close to home.</strong>{" "}
+          The splash uses the inverted mark on primary (white on #0E7C6B = {contrast("#FFFFFF", "#0E7C6B").toFixed(2)}:1). Clear space = ¼ of the mark size.
         </p>
       </Section>
 
@@ -174,7 +180,7 @@ export default function DesignSystem() {
 
       <Section id="type" title="3. Typography">
         <p className="mb-4 max-w-3xl text-body text-muted">
-          Pairing: <strong className="text-ink">Manrope</strong> (headings — friendly geometric shapes, warm but confident) +{" "}
+          Pairing: <strong className="text-ink">Nunito</strong> (headings — rounded terminals echo the rounded logo and soft UI) +{" "}
           <strong className="text-ink">Inter</strong> (body &amp; UI — highly legible at small sizes). Both are SIL Open Font License fonts, self-hosted via
           Fontsource, with system-ui fallbacks. Screens use semantic h1–h6 in order.
         </p>
@@ -184,14 +190,14 @@ export default function DesignSystem() {
               <span className="w-40 shrink-0 text-caption text-muted">
                 <span className="font-semibold text-ink">{t.tag}</span> · {t.font} · {t.spec}
               </span>
-              <span className={cx(t.cls, t.font === "Manrope" && "font-heading")}>Trusted care, close to home</span>
+              <span className={cx(t.cls, t.font === "Nunito" && "font-heading")}>Trusted care, close to home</span>
             </div>
           ))}
         </div>
       </Section>
 
       <Section id="buttons" title="4. Buttons">
-        <p className="mb-4 text-body text-muted">Radius 14 px · min height 44 px (52 px for primary screen CTAs) · Inter Semibold. Hover and pressed rows are forced states for documentation; the live column responds to your pointer and keyboard.</p>
+        <p className="mb-4 text-body text-muted">Pill radius · min height 44 px (52 px for primary screen CTAs) · Inter Semibold. Primary carries a soft teal shadow; secondary is a filled mint “soft” button. Hover and pressed rows are forced states for documentation; the live column responds to your pointer and keyboard.</p>
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[720px] text-label">
             <thead className="bg-bg text-left text-muted">
@@ -207,7 +213,7 @@ export default function DesignSystem() {
               {(
                 [
                   ["Primary", "primary", "bg-primary-hover!", "bg-primary-pressed!"],
-                  ["Secondary", "secondary", "bg-secondary!", "bg-[#99f0dd]!"],
+                  ["Secondary", "secondary", "bg-secondary-strong!", "bg-[#9fe0d0]!"],
                   ["Tertiary", "tertiary", "bg-secondary/70!", "bg-secondary!"],
                   ["Destructive", "destructive", "bg-[#991b1b]!", "bg-[#7f1d1d]!"],
                 ] as const
@@ -267,7 +273,7 @@ export default function DesignSystem() {
       <Section id="inputs" title="5. Inputs & selection">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-4">
-            <Field label="Search" htmlFor="ds-search" helper="Leading icon, 48 px height, 12 px radius.">
+            <Field label="Search" htmlFor="ds-search" helper="Leading icon, 48 px height, 14 px radius, 1.5 px border, 4 px mint focus ring.">
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" aria-hidden />
                 <TextInput id="ds-search" placeholder="Search sitters or services" className="pl-11" />
@@ -284,16 +290,19 @@ export default function DesignSystem() {
             </Field>
           </div>
           <div className="flex flex-col gap-4">
-            <Field label="Dropdown / select" htmlFor="ds-sel">
-              <Select id="ds-sel" defaultValue="evening">
-                <option value="any">Any time</option>
-                <option value="evening">Evening (6–9 PM)</option>
-                <option value="late">Late (9–11 PM)</option>
-              </Select>
+            <Field label="Dropdown (custom listbox)" htmlFor="ds-sel" helper="Icons, sub-labels, check on selected, ↑ ↓ Home End, type-ahead, Esc.">
+              <Dropdown id="ds-sel" labelledBy="ds-sel-label" value={win} onChange={setWin} options={WINDOW_OPTIONS} />
             </Field>
-            <Field label="Date" htmlFor="ds-date" helper="Native date/time pickers keep platform accessibility.">
-              <TextInput id="ds-date" type="date" />
-            </Field>
+            <div className="flex flex-col gap-1.5">
+              <p className="text-label font-semibold">Dropdown · chip variant (sort)</p>
+              <div>
+                <Dropdown variant="chip" ariaLabel="Sort by" value={sort} onChange={setSort} options={SORT_OPTIONS} menuWidth="240px" />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <p className="text-label font-semibold">Date picker · day strip (← → keys)</p>
+              <DayStrip label="Date" days={dayStrip((d) => d === 5)} value={day} onChange={setDay} />
+            </div>
             <Field label="Textarea" htmlFor="ds-ta" optional>
               <TextArea id="ds-ta" defaultValue="Feed Milo at 7 PM. Keep the front door closed. Coco needs a short walk." />
             </Field>
@@ -310,9 +319,23 @@ export default function DesignSystem() {
             </div>
           </div>
           <div className="flex flex-col">
+            <p id="ds-price" className="text-label font-semibold">
+              Slider · max price <span className="text-muted">${price} CAD</span>
+            </p>
+            <Slider labelledBy="ds-price" min={15} max={80} value={price} onChange={setPrice} valueText={`${price} dollars`} />
             <Checkbox label="Milo · Cat" description="Checkbox with description" defaultChecked />
             <Checkbox label="Disabled option" disabled />
             <Toggle checked={toggle} onChange={setToggle} label="ID-verified sitters only" description="Switch (role=switch)" />
+            <fieldset className="mt-2 flex flex-col gap-1">
+              <legend className="text-label font-semibold">Radio</legend>
+              {["Drop-in visit · $28", "Dog walking · $25"].map((o, i) => (
+                <label key={o} className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input type="radio" name="ds-radio" className="peer sr-only" defaultChecked={i === 0} />
+                  <RadioDot />
+                  <span className="text-body">{o}</span>
+                </label>
+              ))}
+            </fieldset>
           </div>
         </div>
       </Section>
@@ -357,7 +380,7 @@ export default function DesignSystem() {
                 </p>
                 <span className="flex" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }, (_, i) => (
-                    <Star key={i} className="size-3.5 fill-accent text-[#B45309]" aria-hidden />
+                    <Star key={i} className="size-3.5 fill-accent text-accent" aria-hidden />
                   ))}
                 </span>
               </div>
@@ -407,7 +430,7 @@ export default function DesignSystem() {
             </div>
           </div>
           <div>
-            <p className="mb-2 text-label font-medium">Bottom tab bar (active = teal icon, bold label, top indicator)</p>
+            <p className="mb-2 text-label font-medium">Bottom tab bar (active = mint pill behind icon + bold label)</p>
             <div className="grid grid-cols-4 rounded-card border border-line bg-surface pt-1.5 pb-2">
               {[
                 [Search, "Find Care", true],
@@ -417,9 +440,10 @@ export default function DesignSystem() {
               ].map(([Icon, label, active]) => {
                 const I = Icon as typeof Search;
                 return (
-                  <span key={label as string} className={cx("relative flex flex-col items-center gap-0.5 py-1.5 text-caption", active ? "font-semibold text-primary" : "text-muted")}>
-                    {active && <span className="absolute -top-1.5 h-0.5 w-8 rounded-full bg-primary" />}
-                    <I className="size-6" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+                  <span key={label as string} className={cx("flex flex-col items-center gap-1 py-1 text-caption", active ? "font-bold text-primary-pressed" : "font-semibold text-muted")}>
+                    <span className={cx("flex h-8 w-14 items-center justify-center rounded-full", active && "bg-secondary")}>
+                      <I className="size-[22px]" strokeWidth={active ? 2.25 : 1.85} aria-hidden />
+                    </span>
                     {label as string}
                   </span>
                 );
@@ -431,7 +455,7 @@ export default function DesignSystem() {
       </Section>
 
       <Section id="icons" title="8. Iconography">
-        <p className="mb-3 text-body text-muted">Lucide outline icons (ISC licence), 20–24 px, 1.75 px stroke (2.25 px for active tab). Icon-only buttons always carry an accessible label.</p>
+        <p className="mb-3 text-body text-muted">Lucide outline icons (ISC licence), 18–24 px, round caps, 1.85–2 px stroke (2.25 px for the active tab). Icon-only buttons always carry an accessible label.</p>
         <div className="flex flex-wrap gap-3">
           {[Search, MapPin, Clock, CalendarCheck, MessageCircle, Camera, BadgeCheck, Heart, Bell, PawPrint, SendHorizontal, User].map((I, i) => (
             <span key={i} className="flex size-12 items-center justify-center rounded-field border border-line bg-surface">
@@ -453,7 +477,7 @@ export default function DesignSystem() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-label text-muted">Radius: buttons 14 · fields 12 · cards 16 · sheets 24 · chips/pills full.</p>
+            <p className="mt-4 text-label text-muted">Radius: buttons & chips full (pill) · fields 14 · menus & day cells 16 · cards 18 · hero 24 · sheets 28.</p>
           </div>
           <div>
             <p className="mb-3 text-label font-medium">Mobile layout grid (390 × 844 target)</p>
@@ -477,12 +501,13 @@ export default function DesignSystem() {
         <ul className="grid gap-2 text-body sm:grid-cols-2">
           {[
             "Touch targets ≥ 44 × 44 px for buttons, tabs, chips and icon buttons.",
-            "Visible 2 px teal focus ring with 2 px offset on every interactive element.",
+            "Visible focus on every control: 2 px teal outline, or a 4 px mint ring on fields, chips and custom controls.",
             "Semantic landmarks (header, main, nav) and ordered headings on each screen.",
             "Form fields have visible labels; errors use text + icon + colour and are announced (role=alert).",
             "Status never relies on colour alone (icon + label on every badge).",
             "prefers-reduced-motion disables splash, skeleton and toast animation.",
             "Modals use native <dialog> for focus trapping and Esc to close.",
+            "Custom dropdown follows the WAI-ARIA listbox pattern; day strip is a radiogroup with arrow keys; slider uses role=slider.",
             "Illustrations have alt text; decorative icons are aria-hidden.",
           ].map((t) => (
             <li key={t} className="flex items-start gap-2">

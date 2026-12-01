@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ArrowUpDown, BadgeCheck, SearchX, SlidersHorizontal } from "lucide-react";
 import { Screen } from "../components/layout";
-import { Button, Chip, Modal, Select, Skeleton, Toggle } from "../components/ui";
+import { Button, Chip, DayStrip, Dropdown, Modal, Skeleton, Slider, Toggle } from "../components/ui";
+import { SORT_OPTIONS, WINDOW_OPTIONS, dayStrip } from "../components/options";
 import { SitterCard } from "../components/cards";
 import {
   DEFAULT_FILTERS,
@@ -16,14 +17,8 @@ import {
 import { PET_KIND_LABEL, SERVICES, serviceById } from "../lib/mock-data";
 import { money } from "../lib/pricing";
 import { dayLabel } from "../lib/time";
-import type { PetKind, SearchFilters, SortKey, TimeWindow } from "../lib/types";
+import type { PetKind, SearchFilters } from "../lib/types";
 
-const SORT_LABEL: Record<SortKey, string> = {
-  recommended: "Recommended",
-  price: "Price: low to high",
-  rating: "Highest rated",
-  distance: "Closest",
-};
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
@@ -54,7 +49,7 @@ export default function Search() {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="flex w-full items-center gap-3 rounded-field border border-line-strong/50 bg-surface px-3.5 py-2.5 text-left hover:border-primary"
+          className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-3 text-left shadow-card ring-1 ring-line hover:ring-primary/50 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none"
           aria-label={`Edit search: ${serviceById(filters.service).name}, ${dayText}, ${WINDOWS[filters.window].label}, ${petText}`}
         >
           <span className="min-w-0 flex-1">
@@ -63,7 +58,7 @@ export default function Search() {
               {dayText} · {WINDOWS[filters.window].label} · {petText}
             </span>
           </span>
-          <span className="text-label font-semibold text-primary">Edit</span>
+          <span className="rounded-full bg-secondary px-3 py-1.5 text-label font-bold text-primary-pressed">Edit</span>
         </button>
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5" role="group" aria-label="Quick filters">
           <Chip selected={activeCount > 0} onClick={() => setSheetOpen(true)} icon={<SlidersHorizontal className="size-4" aria-hidden />}>
@@ -72,28 +67,25 @@ export default function Search() {
           <Chip selected={filters.verifiedOnly} onClick={() => update({ verifiedOnly: !filters.verifiedOnly })} icon={<BadgeCheck className="size-4" aria-hidden />}>
             Verified only
           </Chip>
-          <label className="relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line-strong/60 bg-surface pr-3 pl-3.5 text-label font-medium focus-within:ring-2 focus-within:ring-focus">
-            <ArrowUpDown className="size-4" aria-hidden />
-            <span className="sr-only">Sort by</span>
-            <select
-              value={filters.sort}
-              onChange={(e) => update({ sort: e.target.value as SortKey })}
-              className="appearance-none bg-transparent pr-1 focus:outline-none"
-            >
-              {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
-                <option key={k} value={k}>
-                  {SORT_LABEL[k]}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </div>
 
       <div className="px-5 pt-4 pb-8">
-        <p className="mb-3 text-label text-muted" aria-live="polite">
-          {loading ? "Searching…" : `${results.length} ${results.length === 1 ? "sitter" : "sitters"} available · prices in CAD`}
-        </p>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-label text-muted" aria-live="polite">
+            {loading ? "Searching…" : `${results.length} ${results.length === 1 ? "sitter" : "sitters"} · CAD`}
+          </p>
+          <Dropdown
+            variant="chip"
+            ariaLabel="Sort by"
+            value={filters.sort}
+            onChange={(v) => update({ sort: v })}
+            options={SORT_OPTIONS}
+            icon={<ArrowUpDown className="size-4" aria-hidden />}
+            menuWidth="240px"
+            align="right"
+          />
+        </div>
         {loading ? (
           <ul className="flex flex-col gap-3" aria-hidden>
             {[0, 1, 2].map((i) => (
@@ -193,32 +185,24 @@ function FilterSheet({
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-[1fr_1.4fr]">
-          <div>
-            <label htmlFor="f-day" className="mb-1.5 block text-h6 font-bold">
-              Date
-            </label>
-            <Select id="f-day" value={f.day} onChange={(e) => setF({ ...f, day: Number(e.target.value) })}>
-              {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-                <option key={d} value={d}>
-                  {d === 0 ? "Today" : dayLabel(d)}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <label htmlFor="f-time" className="mb-1.5 block text-h6 font-bold">
-              Time
-            </label>
-            <Select id="f-time" value={f.window} onChange={(e) => setF({ ...f, window: e.target.value as TimeWindow })}>
-              {(Object.keys(WINDOWS) as TimeWindow[]).map((w) => (
-                <option key={w} value={w}>
-                  {WINDOWS[w].label}
-                </option>
-              ))}
-            </Select>
-          </div>
+        <div>
+          <p className="mb-2 text-h6 font-bold">Date</p>
+          <DayStrip label="Date" days={dayStrip()} value={f.day} onChange={(d) => setF({ ...f, day: d })} />
         </div>
+
+        <fieldset>
+          <legend className="mb-2 text-h6 font-bold">Time of day</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {WINDOW_OPTIONS.map((w) => (
+              <Chip key={w.value} selected={f.window === w.value} onClick={() => setF({ ...f, window: w.value })} icon={w.icon} className="justify-start">
+                <span className="flex flex-col items-start leading-tight">
+                  <span>{w.label}</span>
+                  <span className="text-caption font-medium opacity-80">{w.value === "any" ? "Flexible" : w.sub}</span>
+                </span>
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset>
           <legend className="mb-1 text-h6 font-bold">Must care for</legend>
@@ -234,21 +218,18 @@ function FilterSheet({
 
         <div>
           <div className="mb-2 flex items-baseline justify-between">
-            <label htmlFor="f-price" className="text-h6 font-bold">
+            <p id="f-price-label" className="text-h6 font-bold">
               Max price per visit
-            </label>
-            <span className="text-label font-semibold">{money(f.maxPrice)} CAD</span>
+            </p>
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-label font-bold text-primary-pressed">{money(f.maxPrice)} CAD</span>
           </div>
-          <input
-            id="f-price"
-            type="range"
+          <Slider
+            labelledBy="f-price-label"
             min={PRICE_MIN}
             max={PRICE_MAX}
-            step={1}
             value={f.maxPrice}
-            onChange={(e) => setF({ ...f, maxPrice: Number(e.target.value) })}
-            className="h-11 w-full accent-primary"
-            aria-valuetext={`${f.maxPrice} dollars`}
+            onChange={(v) => setF({ ...f, maxPrice: v })}
+            valueText={`${f.maxPrice} dollars`}
           />
           <div className="flex justify-between text-caption text-muted">
             <span>{money(PRICE_MIN)}</span>
@@ -266,16 +247,10 @@ function FilterSheet({
         </div>
 
         <div>
-          <label htmlFor="f-sort" className="mb-1.5 block text-h6 font-bold">
+          <p id="f-sort-label" className="mb-2 text-h6 font-bold">
             Sort by
-          </label>
-          <Select id="f-sort" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as SortKey })}>
-            {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
-              <option key={k} value={k}>
-                {SORT_LABEL[k]}
-              </option>
-            ))}
-          </Select>
+          </p>
+          <Dropdown id="f-sort" labelledBy="f-sort-label" value={f.sort} onChange={(v) => setF({ ...f, sort: v })} options={SORT_OPTIONS} />
         </div>
       </div>
     </Modal>
