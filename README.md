@@ -1,0 +1,74 @@
+# PawNeighbor — clickable high-fidelity prototype
+
+**Trusted care, close to home.** A C2C pet care marketplace prototype connecting busy pet owners in Ottawa with local sitters.
+MAD9034 Major Project · Assignment 6 (Mid-Term: Prototype), Algonquin College.
+
+- **Live demo:** https://zhan0891.github.io/pawneighbor/
+- **Design system:** https://zhan0891.github.io/pawneighbor/design-system
+- **Research, decisions & test log:** https://zhan0891.github.io/pawneighbor/process
+
+> Everything in this prototype is fictional demo data: sitters, reviews, ratings, verification badges, prices (illustrative CAD) and messages. There is no backend, payment, account or real communication. Sitter replies are scripted and labelled "simulated".
+
+## Test task (main scenario)
+
+> You unexpectedly need to work late tonight. Find and book a trustworthy nearby pet sitter who is available this evening. Make sure the sitter knows how to care for your pets, then check the care update.
+
+Happy path: Splash → Home → **Find care** → Results (filter/sort) → Sitter profile → **Book** → Booking details (time, pets, instructions, price breakdown) → Request sent → Booking detail → (Alex accepts via *Demo controls* or the provider view) → Care update.
+
+The scenario always takes place "today" with a demo clock that starts at 4:20 PM Ottawa time, so the "tonight" booking works whenever the prototype is opened.
+
+### Secondary demo (provider, Alex Morgan)
+Profile → **Switch to provider demo** → request detail (pets, instructions, payout vs. customer total) → Accept → Send care update → *See it as Maya*.
+
+## Screens & routes
+
+| Route | Screen |
+|---|---|
+| `/` | Splash + loading → Home |
+| `/home` | Find Care (service, date, time; same-day callout; recommended sitters) |
+| `/search` | Results + filters (service, date, time window, pet types, verified, max price, sort) — state lives in the URL so Back preserves it |
+| `/sitters/:id` | Sitter profile (verification explainer, availability, services, reviews, sticky Book / Message) |
+| `/booking/new` | Booking details (validation, price breakdown, loading/double-submit guard) |
+| `/booking/confirmation` | Request sent |
+| `/bookings`, `/bookings/:id` | Upcoming / Past; status, progress, edit instructions, cancel modal, demo controls |
+| `/bookings/:id/update` | Care update (photo, checklist, note, timestamp) |
+| `/messages`, `/messages/:id` | Conversations and chat with simulated replies |
+| `/profile` | Maya, My Pets, settings, role switch, reset demo data |
+| `/provider`, `/provider/requests/:id`, `/provider/requests/:id/update` | Provider dashboard, request detail, send update |
+| `/design-system` | Visual style guide with live components and computed contrast ratios |
+| `/process` | Research → decisions trace, hypotheses, test-log template, limitations |
+
+## Run locally
+
+Requires Node 20+.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173/pawneighbor/
+npm run typecheck
+npm run build        # outputs dist/ (+ 404.html for deep links on GitHub Pages)
+npm run test:e2e     # Playwright: main flow, deep links, empty state, corrupt storage
+```
+
+The first `test:e2e` run may need `npx playwright install chromium`.
+
+## Tech
+
+Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router + Lucide icons. Shared typed mock data in `src/lib/mock-data.ts`; app state in a React context persisted to `localStorage` under a versioned key (`pawneighbor:state`), with fallback to seed data if storage is missing or corrupt. Reset from Profile or the desktop side panel.
+
+Deployed with GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`). `index.html` is copied to `404.html` so direct links such as `/pawneighbor/home` load the app.
+
+## Credits
+
+- Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and [Inter](https://rsms.me/inter/) via Fontsource, SIL Open Font License 1.1.
+- Icons: [Lucide](https://lucide.dev), ISC License.
+- Logo, portraits and pet illustrations: original SVG artwork made for this prototype. No photographs of real people are used.
+
+## Known limitations
+
+- Prototype only: no real accounts, payments, notifications, maps or messaging; verification badges are demo content.
+- Sample "photos" are illustrations rather than photographs.
+- Acceptance and visit completion are simulated (labelled demo controls or the provider role switch).
+- No classmate usability sessions have been logged for this version yet; Assignment 5 feedback items on `/process` are hypotheses, not results.
+- Screen-reader testing (VoiceOver/TalkBack) has not been done; keyboard and focus behaviour were checked during development.
+- GitHub Pages serves deep links through `404.html`, so a direct link returns HTTP 404 status while still rendering the page correctly.

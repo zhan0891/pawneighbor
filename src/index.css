@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens (documented on /design-system) ---------- */
+@theme {
+  --color-primary: #0f766e;
+  --color-primary-hover: #0b554f;
+  --color-primary-pressed: #084c46;
+  --color-secondary: #ccfbf1;
+  --color-accent: #f59e0b;
+  --color-accent-soft: #fef3c7;
+  --color-bg: #f9faf6;
+  --color-surface: #ffffff;
+  --color-ink: #131717;
+  --color-muted: #596363;
+  --color-line: #dce1df;
+  --color-line-strong: #7a8582;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-error: #b91c1c;
+  --color-error-soft: #fee2e2;
+  --color-disabled-bg: #e5e7eb;
+  --color-disabled-text: #6b7280;
+  --color-focus: #0f766e;
+
+  --font-heading: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-h1: 28px;
+  --text-h1--line-height: 36px;
+  --text-h2: 22px;
+  --text-h2--line-height: 28px;
+  --text-h3: 20px;
+  --text-h3--line-height: 26px;
+  --text-h4: 18px;
+  --text-h4--line-height: 24px;
+  --text-h5: 16px;
+  --text-h5--line-height: 22px;
+  --text-h6: 14px;
+  --text-h6--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  --radius-btn: 14px;
+  --radius-field: 12px;
+  --radius-card: 16px;
+
+  --shadow-card: 0 1px 2px rgb(19 23 23 / 0.04), 0 4px 16px rgb(19 23 23 / 0.06);
+  --shadow-float: 0 -1px 0 rgb(19 23 23 / 0.06), 0 -8px 24px rgb(19 23 23 / 0.06);
+  --shadow-phone: 0 30px 80px rgb(19 23 23 / 0.18), 0 0 0 1px rgb(19 23 23 / 0.06);
+
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-fade-up: fade-up 0.45s ease-out both;
+  --animate-bounce-soft: bounce-soft 1.2s ease-in-out infinite;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes shimmer {
+  from { background-position: -200px 0; }
+  to { background-position: 200px 0; }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 { @apply font-heading; }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection { background: var(--color-secondary); }
+  dialog::backdrop { background: rgb(19 23 23 / 0.45); }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eef1ef 0px, #f7f8f7 80px, #eef1ef 160px);
+  background-size: 400px 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
