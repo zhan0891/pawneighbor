@@ -80,16 +80,19 @@ const FEEDBACK = [
   {
     who: "Rachel",
     check: "Booking button on the sitter profile should be easier to find.",
+    proposed: "Make the Book action prominent and always visible on the profile.",
     refinement: "Book is a full-width sticky footer button (with price) that never scrolls away; Message sits beside it.",
   },
   {
     who: "Jack",
     check: "Total price and fees need to be clear before confirming.",
+    proposed: "Show an itemised price and the final total before the booking request.",
     refinement: "Itemised breakdown (visit + service fee = total CAD) plus the total pinned beside the Request button; the sitter sees their payout separately.",
   },
   {
     who: "Elv",
     check: "It wasn’t clear that photo updates are sent automatically after a visit.",
+    proposed: "State that photo updates are included wherever the owner decides to book.",
     refinement: "“Photo update included” appears on the profile, booking form and booking progress tracker, and the update screen explains when updates are sent.",
   },
 ];
@@ -263,35 +266,42 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="test-log" title="7. Classmate test log (template)">
-        <p className="mb-4 text-body text-muted">Fill in after each Assignment 6 session (with the participant’s permission to use their name or an alias), including retests of the changes above.</p>
+      <Section id="test-log" title="7. Classmate test log">
+        <p className="mb-4 max-w-3xl text-body text-muted">
+          Assignment 5 review of the paper prototype. Cells marked “Not recorded” were not captured in the Assignment 5 notes. Add a new row for each Assignment 6 session,
+          including retests of these changes on the high-fidelity prototype.
+        </p>
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
-          <table className="w-full min-w-[960px] text-left text-label">
+          <table className="w-full min-w-[1080px] text-left text-label">
             <thead className="bg-bg text-muted">
               <tr>
-                {["Participant", "Task", "Completed?", "Assistance", "Observed friction", "Quote (if recorded)", "Proposed change", "Implemented change", "Retest outcome"].map((h) => (
-                  <th key={h} className="px-3 py-2.5 font-semibold">
+                {["Participant", "Prototype & task", "Completed?", "Assistance", "Observed friction", "Quote", "Proposed change", "Implemented change (A6)", "Retest outcome"].map((h) => (
+                  <th key={h} scope="col" className="px-3 py-2.5 align-bottom font-semibold">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {[1, 2, 3].map((n) => (
-                <tr key={n} className="border-t border-line">
-                  <td className="px-3 py-4 text-muted">Tester {n}</td>
-                  <td className="px-3 py-4 text-muted">Main task</td>
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <td key={i} className="px-3 py-4 text-muted">
-                      —
-                    </td>
-                  ))}
+              {FEEDBACK.map((f) => (
+                <tr key={f.who} className="border-t border-line align-top">
+                  <th scope="row" className="px-3 py-3 font-bold">
+                    {f.who}
+                  </th>
+                  <td className="px-3 py-3">Assignment 5 paper prototype review</td>
+                  <td className="px-3 py-3 text-muted">Not recorded</td>
+                  <td className="px-3 py-3 text-muted">Not recorded</td>
+                  <td className="px-3 py-3">{f.check}</td>
+                  <td className="px-3 py-3 text-muted">Not recorded</td>
+                  <td className="px-3 py-3">{f.proposed}</td>
+                  <td className="px-3 py-3">{f.refinement}</td>
+                  <td className="px-3 py-3 text-muted">Not yet retested</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-caption text-muted">No sessions logged yet for this prototype.</p>
+        <p className="mt-3 text-caption text-muted">Feedback summarised from Assignment 5; names used as given in the course project.</p>
       </Section>
 
       <Section id="limits" title="8. Mock data & limitations">

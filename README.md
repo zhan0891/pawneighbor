@@ -36,7 +36,7 @@ Profile → **Switch to provider demo** → request detail (pets, instructions, 
 | `/profile` | Maya, My Pets, settings, role switch, reset demo data |
 | `/provider`, `/provider/requests/:id`, `/provider/requests/:id/update` | Provider dashboard, request detail, send update |
 | `/design-system` | Visual style guide with live components and computed contrast ratios |
-| `/process` | Research → decisions trace, Assignment 5 feedback → changes, test-log template, limitations |
+| `/process` | Research → decisions trace, Assignment 5 feedback → changes, classmate test log, limitations |
 
 ## Run locally
 
