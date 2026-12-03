@@ -239,7 +239,7 @@ export function DocPage({ title, intro, children }: { title: string; intro: Reac
   }, [title]);
   return (
     <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <Link to="/home" aria-label="PawNeighbor prototype home">
             <Logo size={32} />
@@ -248,6 +248,7 @@ export function DocPage({ title, intro, children }: { title: string; intro: Reac
             <DocLink to="/home">Prototype</DocLink>
             <DocLink to="/design-system">Design system</DocLink>
             <DocLink to="/process">Process</DocLink>
+            <DocLink to="/testing">Testing</DocLink>
           </nav>
         </div>
       </header>

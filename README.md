@@ -6,6 +6,7 @@ MAD9034 Major Project · Assignment 6 (Mid-Term: Prototype), Algonquin College.
 - **Live demo:** https://zhan0891.github.io/pawneighbor/
 - **Design system:** https://zhan0891.github.io/pawneighbor/design-system
 - **Research, decisions & test log:** https://zhan0891.github.io/pawneighbor/process
+- **Usability testing documentation (A7):** https://zhan0891.github.io/pawneighbor/testing
 
 > Everything in this prototype is fictional demo data: sitters, reviews, ratings, verification badges, prices (illustrative CAD) and messages. There is no backend, payment, account or real communication. Sitter replies are scripted and labelled "simulated".
 
@@ -36,6 +37,7 @@ Profile → **Switch to provider demo** → request detail (pets, instructions, 
 | `/messages`, `/messages/:id` | Conversations and chat with simulated replies |
 | `/profile` | Maya, My Pets, settings, role switch, reset demo data |
 | `/provider`, `/provider/requests/:id`, `/provider/requests/:id/update` | Provider dashboard, request detail, send update |
+| `/testing` | Assignment 7 usability testing documentation: test plan, script, NDA, note-taking template (printable) |
 | `/design-system` | Visual style guide with live components and computed contrast ratios |
 | `/process` | Research → decisions trace, Assignment 5 feedback → changes, classmate test log, limitations |
 

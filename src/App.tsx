@@ -19,15 +19,17 @@ import NotFound from "./pages/NotFound";
 // Documentation pages live outside the phone frame and load on demand.
 const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const Process = lazy(() => import("./pages/Process"));
+const Testing = lazy(() => import("./pages/Testing"));
 
 export default function App() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/design-system") || pathname.startsWith("/process")) {
+  if (pathname.startsWith("/design-system") || pathname.startsWith("/process") || pathname.startsWith("/testing")) {
     return (
       <Suspense fallback={<p className="p-8 text-muted">Loading…</p>}>
         <Routes>
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="/process" element={<Process />} />
+          <Route path="/testing" element={<Testing />} />
         </Routes>
       </Suspense>
     );

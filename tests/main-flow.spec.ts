@@ -149,3 +149,10 @@ test("process page links open the right screens", async ({ page }) => {
   await page.getByRole("button", { name: "Confirmation", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Booking requested!" })).toBeVisible();
 });
+
+test("testing documentation page loads", async ({ page }) => {
+  await page.goto("testing");
+  await expect(page.getByRole("heading", { name: "Usability testing documentation" })).toBeVisible();
+  for (const h of ["1. Test plan", "2. Test script", "3. NDA (consent & confidentiality form)", "4. Note-taking template"])
+    await expect(page.getByRole("heading", { name: h })).toBeVisible();
+});
