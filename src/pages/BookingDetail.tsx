@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
-import { Camera, ChevronRight, ClipboardList, KeyRound, MessageCircle, PlayCircle, UserRound, XCircle } from "lucide-react";
+import { useParams } from "react-router";
+import { Camera, ClipboardList, KeyRound, MessageCircle, PlayCircle, UserRound, XCircle } from "lucide-react";
 import { Screen } from "../components/layout";
-import { Avatar, CarePhoto, PetAvatar } from "../components/art";
-import { PriceRows, bookingWhen } from "../components/cards";
+import { Avatar, PetAvatar } from "../components/art";
+import { CareUpdateCard, PriceRows, bookingWhen } from "../components/cards";
 import { Button, ButtonLink, Card, Modal, StatusBadge, cx } from "../components/ui";
 import { acceptMessage, doneMessage, simulatedUpdate } from "../lib/demo";
 import { providerById, serviceById } from "../lib/mock-data";
@@ -25,7 +25,7 @@ export function useDemoActions() {
     complete: (b: Booking) => {
       const { sentAt, ...u } = simulatedUpdate(b);
       completeWithUpdate(b.id, u, sentAt);
-      { const m = doneMessage(b); sendMessage(b.providerId, "provider", m.en, { simulated: true, textZh: m.zh }); }
+      { const m = doneMessage(b); sendMessage(b.providerId, "provider", m.en, { simulated: true, textZh: m.zh, link: `/bookings/${b.id}/update` }); }
       toast(tr("New care update", "收到新的照护动态"));
     },
   };
@@ -99,21 +99,7 @@ export default function BookingDetail() {
           )}
         </Card>
 
-        {lastUpdate && (
-          <Link to={`/bookings/${b.id}/update`} className="group overflow-hidden rounded-card border border-line bg-surface shadow-card hover:shadow-md">
-            <CarePhoto variant={lastUpdate.photo} className="max-h-40 object-cover" />
-            <div className="flex items-center gap-3 p-4">
-              <Camera className="size-5 shrink-0 text-primary" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="text-h6 font-bold">
-                  {t("Care update", "照护动态")} · {formatInstantDay(lastUpdate.sentAt)} {formatInstantTime(lastUpdate.sentAt)}
-                </p>
-                <p className="truncate text-label text-muted">{t(lastUpdate.note, lastUpdate.noteZh ?? lastUpdate.note)}</p>
-              </div>
-              <ChevronRight className="size-5 text-muted" aria-hidden />
-            </div>
-          </Link>
-        )}
+        {lastUpdate && <CareUpdateCard b={b} isNew={!b.seeded} />}
 
         <section aria-labelledby="ins" className="rounded-card border border-line bg-surface p-4">
           <div className="flex items-center justify-between">

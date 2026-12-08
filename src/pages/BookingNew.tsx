@@ -117,8 +117,9 @@ export default function BookingNew() {
       footer={
         <div className="flex items-center gap-4">
           <div className="shrink-0">
-            <p className="text-caption text-muted">{t("Total (CAD)", "合计（加元）")}</p>
+            <p className="text-caption text-muted">{t("Total you pay", "需支付总额")}</p>
             <p className="text-h4 font-extrabold">{price ? `$${price.total.toFixed(2)}` : "—"}</p>
+            {price && <p className="text-[11px] leading-3 text-muted">{t(`incl. $${price.fee} fee · CAD`, `含 $${price.fee} 服务费 · 加元`)}</p>}
           </div>
           <Button type="submit" form="booking-form" size="lg" block loading={submitting} disabled={!price}>
             {submitting ? t("Sending request…", "正在提交…") : t("Request booking", "提交预约")}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
-import { MessageCircle, SendHorizontal, Info } from "lucide-react";
+import { Camera, MessageCircle, SendHorizontal, Info } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Avatar } from "../components/art";
 import { ButtonLink, EmptyState, IconButton, cx } from "../components/ui";
@@ -190,6 +190,14 @@ export function Chat() {
                   >
                     {t(m.text, m.textZh ?? m.text)}
                   </p>
+                  {m.link && (
+                    <Link
+                      to={m.link}
+                      className="mt-1.5 inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white shadow-card hover:bg-primary-hover"
+                    >
+                      <Camera className="size-4" aria-hidden /> {t("View care update", "查看照护动态")}
+                    </Link>
+                  )}
                   <span className="mt-0.5 px-1 text-caption text-muted">
                     {formatInstantTime(m.sentAt)}
                     {m.simulated && t(" · simulated", " · 模拟")}

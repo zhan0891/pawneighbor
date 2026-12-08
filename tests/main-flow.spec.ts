@@ -62,7 +62,11 @@ test("Maya books Alex tonight and sees the care update", async ({ page }) => {
   await page.getByRole("button", { name: /Simulate Alex accepting/ }).click();
   await expect(page.getByText("Confirmed").first()).toBeVisible();
   await page.getByRole("button", { name: /Skip to after the visit/ }).click();
-  await page.getByRole("link", { name: "View update" }).click();
+  // After testing: the update is surfaced in chat and on Home
+  await page.goto("messages/alex");
+  await expect(page.getByRole("link", { name: "View care update" })).toBeVisible();
+  await page.goto("home");
+  await page.getByRole("link", { name: /View care update/ }).click();
 
   await expect(page.getByText("Milo ate dinner and Coco finished a short walk. Both are doing well.")).toBeVisible();
   await expect(page.getByText(/7:35/).first()).toBeVisible();
@@ -189,10 +193,10 @@ test("final presentation: keyboard navigation and sidebar link", async ({ page }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("home");
   await page.getByRole("link", { name: "Final presentation" }).click();
-  await expect(page.getByText("1 / 11")).toBeVisible();
+  await expect(page.getByText("1 / 12")).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("2 / 11")).toBeVisible();
+  await expect(page.getByText("2 / 12")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pet owners need trust before convenience" })).toBeVisible();
   await page.keyboard.press("End");
-  await expect(page.getByText("11 / 11")).toBeVisible();
+  await expect(page.getByText("12 / 12")).toBeVisible();
 });

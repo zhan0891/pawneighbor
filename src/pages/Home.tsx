@@ -5,7 +5,7 @@ import { useLang } from "../lib/i18n";
 import { LogoMark } from "../components/brand";
 import { ButtonLink } from "../components/ui";
 import { PetAvatar } from "../components/art";
-import { BookingCard } from "../components/cards";
+import { BookingCard, CareUpdateCard } from "../components/cards";
 import { DEFAULT_FILTERS, filtersToParams, searchProviders } from "../lib/availability";
 import { OWNER, providerById } from "../lib/mock-data";
 import { useStore } from "../lib/store";
@@ -17,6 +17,8 @@ export default function Home() {
   const { state, now } = useStore();
   const { t } = useLang();
   const active = state.bookings.filter((b) => b.status === "pending" || b.status === "confirmed");
+  // After testing: surface the newest care update right at the top of Home.
+  const withUpdate = state.bookings.find((b) => !b.seeded && b.updates.length > 0);
   const tonightCount = searchProviders(DEFAULT_FILTERS).length;
   const petNames = OWNER.pets.map((p) => p.name).join(t(" & ", " 和 "));
 
@@ -39,6 +41,11 @@ export default function Home() {
       }
     >
       <div className="flex flex-col gap-6 px-5 pt-3 pb-8">
+        {withUpdate && (
+          <section aria-label={t("Latest care update", "最新照护动态")}>
+            <CareUpdateCard b={withUpdate} />
+          </section>
+        )}
         {/* 1 · Primary action */}
         <section aria-labelledby="hero" className="rounded-hero bg-primary p-5 text-white shadow-[0_14px_30px_-14px_rgb(14_124_107/0.6)]">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pr-3 pl-1 text-label font-semibold">

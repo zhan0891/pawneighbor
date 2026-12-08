@@ -576,9 +576,17 @@ export default function Process() {
                 <p className="text-label font-bold">{t(f.finding, f.findingZh)}</p>
                 <p className="text-caption text-muted">{f.evidence}</p>
               </div>
-              <p className="text-label text-primary-pressed">→ {t(f.improvement, f.improvementZh)}</p>
-              <span className={cx("self-start rounded-full px-2.5 py-1 text-caption font-bold", f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted")}>
-                {f.priority === "High" ? t("High", "高") : t("Medium", "中")}
+              <div>
+                <p className="text-label text-primary-pressed">→ {t(f.improvement, f.improvementZh)}</p>
+                {f.done && <p className="mt-1 text-caption text-success">{t(f.done.en, f.done.zh)}</p>}
+              </div>
+              <span
+                className={cx(
+                  "self-start rounded-full px-2.5 py-1 text-caption font-bold whitespace-nowrap",
+                  f.done ? "bg-success-soft text-success" : f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted",
+                )}
+              >
+                {f.done ? t("✓ Done", "✓ 已完成") : f.priority === "High" ? t("High", "高") : t("Medium", "中")}
               </span>
             </div>
           ))}

@@ -1,12 +1,12 @@
 import { Link } from "react-router";
 import { Camera, ChevronRight, Clock, MapPin } from "lucide-react";
-import { Avatar, PetAvatar } from "./art";
+import { Avatar, CarePhoto, PetAvatar } from "./art";
 import { Rating, StatusBadge, VerifiedBadge, cx } from "./ui";
 import { availabilityLabel } from "../lib/availability";
 import { providerById, serviceById } from "../lib/mock-data";
 import { money } from "../lib/pricing";
 import { ownerPets } from "../lib/store";
-import { dayLabel, formatInstantTime, formatTime, offsetFromToday } from "../lib/time";
+import { dayLabel, formatInstantDay, formatInstantTime, formatTime, offsetFromToday } from "../lib/time";
 import type { Booking, Provider, ServiceId } from "../lib/types";
 import { tr } from "../lib/i18n";
 import { lService } from "../lib/mock-data-zh";
@@ -126,17 +126,57 @@ export function PriceRows({ price, fee, total, className }: { price: number; fee
   return (
     <dl className={cx("flex flex-col gap-2 text-body", className)}>
       <div className="flex justify-between">
-        <dt className="text-muted">{tr("Visit price", "服务价格")}</dt>
+        <dt className="text-muted">{tr("Visit price (1 visit)", "服务价格（1 次上门）")}</dt>
         <dd>{money(price, { cents: true })}</dd>
       </div>
       <div className="flex justify-between">
         <dt className="text-muted">{tr("PawNeighbor service fee", "PawNeighbor 服务费")}</dt>
         <dd>{money(fee, { cents: true })}</dd>
       </div>
-      <div className="flex justify-between border-t border-line pt-2 font-bold">
-        <dt>{tr("Total (CAD)", "合计（加元）")}</dt>
-        <dd>{money(total, { cents: true })}</dd>
+      {/* After testing: the final amount is the most prominent line, with what it includes. */}
+      <div className="mt-1 flex items-center justify-between rounded-[12px] bg-secondary px-3.5 py-3 text-primary-pressed">
+        <dt>
+          <span className="block font-bold">{tr("Total you pay (CAD)", "你需支付的总额（加元）")}</span>
+          <span className="block text-caption">{tr("1 visit · service fee included · nothing else to pay", "1 次上门 · 已含服务费 · 没有其他费用")}</span>
+        </dt>
+        <dd className="font-heading text-h3 font-extrabold">{money(total, { cents: true })}</dd>
       </div>
     </dl>
+  );
+}
+
+/**
+ * Prominent care-update card (added after usability testing: only 2 of 5 participants found
+ * the photo update on their own). Used on Home and on the booking detail.
+ */
+export function CareUpdateCard({ b, isNew = true }: { b: Booking; isNew?: boolean }) {
+  const p = providerById(b.providerId)!;
+  const u = b.updates[b.updates.length - 1];
+  if (!u) return null;
+  return (
+    <Link
+      to={`/bookings/${b.id}/update`}
+      className="block overflow-hidden rounded-card bg-surface shadow-card ring-2 ring-primary transition-shadow hover:shadow-md"
+    >
+      <div className="flex gap-3 p-3.5">
+        <div className="relative w-[104px] shrink-0 overflow-hidden rounded-[12px] bg-bg">
+          <CarePhoto variant={u.photo} className="h-full object-cover" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-1.5">
+            {isNew && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] leading-4 font-bold text-white uppercase">{tr("New", "新")}</span>}
+            <span className="text-h6 font-bold">{tr("Care update", "照护动态")}</span>
+          </p>
+          <p className="mt-0.5 text-caption text-muted">
+            {tr(`from ${p.firstName}`, `来自 ${p.firstName}`)} · {formatInstantDay(u.sentAt)} {formatInstantTime(u.sentAt)}
+          </p>
+          <p className="mt-1 line-clamp-2 text-label">{tr(u.note, u.noteZh ?? u.note)}</p>
+        </div>
+      </div>
+      <span className="flex min-h-11 items-center justify-center gap-2 bg-primary text-label font-semibold text-white">
+        <Camera className="size-4" aria-hidden /> {tr("View care update", "查看照护动态")}
+        <ChevronRight className="size-4" aria-hidden />
+      </span>
+    </Link>
   );
 }

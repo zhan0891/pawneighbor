@@ -98,7 +98,16 @@ export const TEST_RESULTS: RecordedSession[] = [
 ];
 
 /** Findings → improvements, from the evaluator's analysis. */
-export const KEY_FINDINGS: { finding: string; findingZh: string; improvement: string; improvementZh: string; priority: "High" | "Medium"; evidence: string }[] = [
+export const KEY_FINDINGS: {
+  finding: string;
+  findingZh: string;
+  improvement: string;
+  improvementZh: string;
+  priority: "High" | "Medium";
+  evidence: string;
+  /** Done = implemented in the prototype after testing. */
+  done?: { en: string; zh: string };
+}[] = [
   {
     finding: "Care updates are difficult to find.",
     findingZh: "照护动态不好找。",
@@ -106,6 +115,10 @@ export const KEY_FINDINGS: { finding: string; findingZh: string; improvement: st
     improvementZh: "加一个显眼的「查看照护动态」按钮。",
     priority: "High",
     evidence: "T4: 2/5 without help (Testers 1, 3 needed a hint; Tester 5 failed)",
+    done: {
+      en: "Done: a highlighted “View care update” card now appears at the top of Home and on the booking, and the sitter’s message in chat links straight to the update.",
+      zh: "已完成：首页顶部和预约详情里都会出现醒目的「查看照护动态」卡片，保姆在聊天里发的消息也能直接点进照护动态。",
+    },
   },
   {
     finding: "Some users are unsure about the total price.",
@@ -114,6 +127,10 @@ export const KEY_FINDINGS: { finding: string; findingZh: string; improvement: st
     improvementZh: "让最终价格更醒目。",
     priority: "High",
     evidence: "T3: Tester 5 needed a hint; Tester 2 asked “Is everything included?”",
+    done: {
+      en: "Done: “Total you pay” is now the largest line of the price box (“1 visit · service fee included · nothing else to pay”), the footer says “incl. $3 fee”, and Book shows “$28/visit”.",
+      zh: "已完成：「你需支付的总额」现在是价格区最醒目的一行（「1 次上门 · 已含服务费 · 没有其他费用」），底部写明「含 $3 服务费」，预约按钮显示「$28/次」。",
+    },
   },
   {
     finding: "Users want more information about sitters.",

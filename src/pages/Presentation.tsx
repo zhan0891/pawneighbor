@@ -464,7 +464,7 @@ function useSlides(tests: TestSummary): Slide[] {
       body: (
         <div className="flex h-full flex-col gap-[0.6em]">
           {KEY_FINDINGS.map((f) => (
-            <div key={f.finding} className="grid grid-cols-[1fr_1fr_5.5em] items-center gap-[1em] rounded-[0.8em] bg-bg px-[1em] py-[0.55em]">
+            <div key={f.finding} className="grid grid-cols-[1fr_1fr_6.5em] items-center gap-[1em] rounded-[0.8em] bg-bg px-[1em] py-[0.55em]">
               <div>
                 <p className="text-[1em] font-bold">{t(f.finding, f.findingZh)}</p>
                 <p className="text-[0.75em] text-muted">{f.evidence}</p>
@@ -474,12 +474,46 @@ function useSlides(tests: TestSummary): Slide[] {
               </p>
               <span
                 className={cx(
-                  "justify-self-end rounded-full px-[0.7em] py-[0.2em] text-[0.75em] font-bold",
-                  f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted",
+                  "justify-self-end rounded-full px-[0.7em] py-[0.2em] text-[0.75em] font-bold whitespace-nowrap",
+                  f.done ? "bg-success-soft text-success" : f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted",
                 )}
               >
-                {f.priority === "High" ? t("High", "高") : t("Medium", "中")}
+                {f.done ? t("✓ Done", "✓ 已完成") : f.priority === "High" ? t("High", "高") : t("Medium", "中")}
               </span>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      kicker: t("8b · Changes after testing", "8b · 测试后的改动"),
+      title: t("Fixed the two high-priority issues", "修复了两个高优先级问题"),
+      time: "0:50",
+      notes: t(
+        "I fixed both high-priority issues straight away. The care update now appears as a highlighted card at the top of Home and on the booking, and the sitter’s chat message links to it — where testers actually looked. The total is now the biggest line in the price box and says it includes the fee and is for one visit.",
+        "两个高优先级问题我马上做了修改。照护动态现在会以醒目的卡片出现在首页顶部和预约详情里，保姆在聊天里的消息也能直接点进去——正好是测试者去找的地方。总价现在是价格区最醒目的一行，并写明已含服务费、是一次上门的价格。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-2 gap-[3%]">
+          {[
+            [t("Care update hard to find (T4: 2/5)", "照护动态不好找（T4：2/5）"), "before-home.png", "after-home.png", t("Highlighted card on Home + link in chat", "首页醒目卡片 + 聊天里的入口")],
+            [t("Total price unclear (T3: 4/5)", "总价不清楚（T3：4/5）"), "before-price.png", "after-price.png", t("“Total you pay” is the biggest line, fee included", "「你需支付的总额」最醒目，已含服务费")],
+          ].map(([issue, b, a, fix]) => (
+            <div key={b} className="flex min-h-0 flex-col rounded-[1em] bg-bg p-[0.9em]">
+              <p className="text-[0.95em] font-bold">{issue}</p>
+              <div className="my-[0.6em] grid min-h-0 flex-1 grid-cols-2 gap-[0.6em]">
+                <figure className="flex min-h-0 flex-col">
+                  <figcaption className="mb-[0.3em] text-[0.7em] font-bold text-muted uppercase">{t("Before", "改动前")}</figcaption>
+                  <img src={asset(`process/testing-fixes/${b}`)} alt={t(`Before: ${issue}`, `改动前：${issue}`)} className="min-h-0 flex-1 rounded-[0.6em] object-contain object-top" />
+                </figure>
+                <figure className="flex min-h-0 flex-col">
+                  <figcaption className="mb-[0.3em] text-[0.7em] font-bold text-primary uppercase">{t("After", "改动后")}</figcaption>
+                  <img src={asset(`process/testing-fixes/${a}`)} alt={t(`After: ${fix}`, `改动后：${fix}`)} className="min-h-0 flex-1 rounded-[0.6em] object-contain object-top ring-2 ring-primary" />
+                </figure>
+              </div>
+              <p className="flex items-start gap-[0.4em] text-[0.9em] font-semibold text-primary-pressed">
+                <Check className="mt-[0.15em] size-[1em] shrink-0" aria-hidden /> {fix}
+              </p>
             </div>
           ))}
         </div>
@@ -490,15 +524,15 @@ function useSlides(tests: TestSummary): Slide[] {
       title: t("Does PawNeighbor meet Maya’s goals?", "PawNeighbor 满足 Maya 的目标了吗？"),
       time: "1:00",
       notes: t(
-        "Mostly yes. Finding a trusted sitter worked for everyone, and people outside class clearly valued verification, reviews and asking before booking. Knowing the pets are OK is the goal we only partly met — the update itself was loved, but it was hard to find. That is the top fix.",
-        "大部分满足。找到可信的保姆这一步所有人都完成了，班外的参与者明显看重认证、评价和预约前先沟通。「确认宠物一切都好」只部分满足——大家很喜欢照护动态本身，但不好找，这是第一优先的改进。",
+        "Mostly yes. Finding a trusted sitter worked for everyone, and people outside class clearly valued verification, reviews and asking before booking. Knowing the pets are OK is the goal we only partly met — the update itself was loved, but it was hard to find. That is why I fixed it first.",
+        "大部分满足。找到可信的保姆这一步所有人都完成了，班外的参与者明显看重认证、评价和预约前先沟通。「确认宠物一切都好」只部分满足——大家很喜欢照护动态本身，但不好找，所以我第一个修复了它。",
       ),
       body: (
         <div className="grid h-full grid-cols-3 gap-[3%]">
           {[
             [<Search key="s" className="size-[1.4em]" aria-hidden />, t("Find trusted care fast", "快速找到可信的照护"), t("Met", "已满足"), "T1 5/5", t("“I’d rather choose someone verified.” — Tester 4", "“我更愿意选认证过的。”——Tester 4"), true, t("Everyone found a sitter for tonight; the guided search and verification badges did their job.", "所有人都找到了今晚的保姆；分步搜索和认证标识发挥了作用。")],
             [<MessageCircle key="m" className="size-[1.4em]" aria-hidden />, t("Communicate before booking", "预约前先沟通"), t("Met", "已满足"), "T5–T7 14/15", t("“I’d definitely ask before booking.” — Tester 4", "“预约前我一定会先问。”——Tester 4"), true, t("Messaging felt familiar. One person struggled to find the conversation again.", "消息功能用起来很熟悉；有一人回到对话时遇到困难。")],
-            [<Camera key="c" className="size-[1.4em]" aria-hidden />, t("Know the pets are OK", "确认宠物一切都好"), t("Partly met", "部分满足"), "T4 2/5", t("“The photo updates are reassuring” — but “I’m not sure where to look.” — Testers 4, 5", "“照片动态让人安心”——但“我不知道该去哪找”。——Tester 4、5"), false, t("Next: a visible “View care update” button on Home and the booking.", "下一步：在首页和预约中加一个显眼的“查看照护动态”按钮。")],
+            [<Camera key="c" className="size-[1.4em]" aria-hidden />, t("Know the pets are OK", "确认宠物一切都好"), t("Partly met", "部分满足"), "T4 2/5", t("“The photo updates are reassuring” — but “I’m not sure where to look.” — Testers 4, 5", "“照片动态让人安心”——但“我不知道该去哪找”。——Tester 4、5"), false, t("Fixed after testing: a highlighted “View care update” card on Home, on the booking and in chat.", "测试后已修复：首页、预约详情和聊天里都有醒目的“查看照护动态”入口。")],
           ].map(([icon, goal, status, stat, quote, ok, desc]) => (
             <div key={String(goal)} className="flex flex-col rounded-[1em] bg-bg p-[1.2em]">
               <div className="flex items-center justify-between">

@@ -128,6 +128,8 @@ export interface Message {
   text: string;
   /** Chinese version for seeded / scripted demo text (user-typed messages have none). */
   textZh?: string;
+  /** Optional in-app link shown as a button under the message (e.g. the care update). */
+  link?: string;
   sentAt: string;
   simulated?: boolean;
   system?: boolean;

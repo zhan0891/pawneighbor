@@ -38,7 +38,7 @@ export default function SitterProfile() {
             {t("Message", "发消息")}
           </ButtonLink>
           <ButtonLink to={bookHref} size="lg" block aria-disabled={!price} onClick={(e) => !price && e.preventDefault()}>
-            {price ? t(`Book · ${money(price.price)}`, `预约 · ${money(price.price)}`) : t("Not offered", "不提供")}
+            {price ? t(`Book · ${money(price.price)}/visit`, `预约 · ${money(price.price)}/次`) : t("Not offered", "不提供")}
           </ButtonLink>
         </div>
       }

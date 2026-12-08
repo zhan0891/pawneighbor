@@ -186,7 +186,7 @@ interface Store {
   createBooking: (b: Omit<Booking, "id" | "createdAt" | "status" | "updates">) => Booking;
   setStatus: (id: string, status: BookingStatus) => void;
   completeWithUpdate: (id: string, update: Omit<CareUpdate, "id" | "sentAt">, sentAt?: string) => void;
-  sendMessage: (providerId: string, from: Message["from"], text: string, opts?: { simulated?: boolean; system?: boolean; textZh?: string }) => void;
+  sendMessage: (providerId: string, from: Message["from"], text: string, opts?: { simulated?: boolean; system?: boolean; textZh?: string; link?: string }) => void;
   markRead: (providerId: string) => void;
   reset: () => void;
   toast: (text: string) => void;
