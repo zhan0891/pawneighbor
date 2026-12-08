@@ -3,6 +3,7 @@ import { Link, type LinkProps } from "react-router";
 import { AlertCircle, BadgeCheck, CheckCircle2, Clock, Loader2, ShieldAlert, Star, X, XCircle } from "lucide-react";
 export { Checkbox, Dropdown, DayStrip, Slider, RadioDot, type DropdownOption } from "./controls";
 import type { BookingStatus } from "../lib/types";
+import { tr } from "../lib/i18n";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -113,7 +114,7 @@ export function Field({
     <div className="flex flex-col gap-1.5">
       <label id={`${htmlFor}-label`} htmlFor={htmlFor} className="text-label font-semibold text-ink">
         {label}
-        {optional && <span className="font-normal text-muted"> (optional)</span>}
+        {optional && <span className="font-normal text-muted"> {tr("(optional)", "（选填）")}</span>}
       </label>
       {children}
       {error ? (
@@ -228,8 +229,8 @@ export function Rating({ rating, count, size = "sm" }: { rating: number; count?:
     <span className={cx("inline-flex items-center gap-1", size === "md" ? "text-body" : "text-label")}>
       <Star className={cx("fill-accent text-accent", size === "md" ? "size-5" : "size-4")} aria-hidden strokeWidth={1.5} />
       <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
-      {count != null && <span className="text-muted">({count} reviews)</span>}
-      <span className="sr-only">out of 5 stars</span>
+      {count != null && <span className="text-muted">{tr(`(${count} reviews)`, `（${count} 条评价）`)}</span>}
+      <span className="sr-only">{tr("out of 5 stars", "分（满分 5 分）")}</span>
     </span>
   );
 }
@@ -237,25 +238,25 @@ export function Rating({ rating, count, size = "sm" }: { rating: number; count?:
 export function VerifiedBadge({ verified, compact }: { verified: boolean; compact?: boolean }) {
   return verified ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-caption font-semibold text-primary-pressed">
-      <BadgeCheck className="size-3.5" aria-hidden /> {compact ? "Verified" : "ID verified"}
+      <BadgeCheck className="size-3.5" aria-hidden /> {compact ? tr("Verified", "已认证") : tr("ID verified", "身份已认证")}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-full bg-chip px-2.5 py-1 text-caption font-semibold text-muted">
-      <ShieldAlert className="size-3.5" aria-hidden /> Not verified
+      <ShieldAlert className="size-3.5" aria-hidden /> {tr("Not verified", "未认证")}
     </span>
   );
 }
 
 const statusStyles: Record<BookingStatus, { label: string; cls: string; Icon: typeof Clock }> = {
-  pending: { label: "Awaiting sitter", cls: "bg-warning-soft text-warning", Icon: Clock },
-  confirmed: { label: "Confirmed", cls: "bg-secondary text-primary-pressed", Icon: CheckCircle2 },
-  completed: { label: "Completed", cls: "bg-success-soft text-success", Icon: CheckCircle2 },
-  cancelled: { label: "Cancelled", cls: "bg-error-soft text-error", Icon: XCircle },
+  pending: { get label() { return tr("Awaiting sitter", "等待保姆确认"); }, cls: "bg-warning-soft text-warning", Icon: Clock },
+  confirmed: { get label() { return tr("Confirmed", "已确认"); }, cls: "bg-secondary text-primary-pressed", Icon: CheckCircle2 },
+  completed: { get label() { return tr("Completed", "已完成"); }, cls: "bg-success-soft text-success", Icon: CheckCircle2 },
+  cancelled: { get label() { return tr("Cancelled", "已取消"); }, cls: "bg-error-soft text-error", Icon: XCircle },
 };
 
 export function StatusBadge({ status, providerView }: { status: BookingStatus; providerView?: boolean }) {
   const s = statusStyles[status];
-  const label = providerView && status === "pending" ? "New request" : s.label;
+  const label = providerView && status === "pending" ? tr("New request", "新请求") : s.label;
   return (
     <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold", s.cls)}>
       <s.Icon className="size-3.5" aria-hidden /> {label}
@@ -288,7 +289,7 @@ export function EmptyState({ icon, title, children, action }: { icon: ReactNode;
 export function DemoNote({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cx("rounded-field bg-chip px-3.5 py-2.5 text-caption text-muted", className)}>
-      <span className="font-semibold text-ink">Demo · </span>
+      <span className="font-semibold text-ink">{tr("Demo · ", "演示 · ")}</span>
       {children}
     </p>
   );
@@ -338,7 +339,7 @@ export function Modal({
             <h2 id={titleId} className="text-h3 font-extrabold">
               {title}
             </h2>
-            <IconButton label="Close" onClick={onClose} className="-mr-2 bg-chip hover:bg-line">
+            <IconButton label={tr("Close", "关闭")} onClick={onClose} className="-mr-2 bg-chip hover:bg-line">
               <X className="size-5" aria-hidden />
             </IconButton>
           </div>

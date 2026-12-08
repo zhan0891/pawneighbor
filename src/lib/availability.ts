@@ -1,13 +1,15 @@
 import { PROVIDERS, serviceById } from "./mock-data";
 import { priceFor } from "./pricing";
 import { DEMO_TIME, formatRange, fromMinutes, toMinutes } from "./time";
+import { tr } from "./i18n";
 import type { Provider, SearchFilters, ServiceId, TimeWindow } from "./types";
 
 export const WINDOWS: Record<TimeWindow, { label: string; start: string; end: string }> = {
-  any: { label: "Any time", start: "06:00", end: "23:30" },
-  afternoon: { label: "Afternoon (12–5 PM)", start: "12:00", end: "17:00" },
-  evening: { label: "Evening (6–9 PM)", start: "18:00", end: "21:00" },
-  late: { label: "Late (9–11 PM)", start: "21:00", end: "23:00" },
+  // getters so the label follows the current language
+  any: { get label() { return tr("Any time", "任何时间"); }, start: "06:00", end: "23:30" },
+  afternoon: { get label() { return tr("Afternoon (12–5 PM)", "下午（12:00–17:00）"); }, start: "12:00", end: "17:00" },
+  evening: { get label() { return tr("Evening (6–9 PM)", "傍晚（18:00–21:00）"); }, start: "18:00", end: "21:00" },
+  late: { get label() { return tr("Late (9–11 PM)", "深夜（21:00–23:00）"); }, start: "21:00", end: "23:00" },
 };
 
 export const DEFAULT_FILTERS: SearchFilters = {
@@ -37,8 +39,8 @@ export function overlap(p: Provider, window: TimeWindow): { start: string; end: 
 
 export function availabilityLabel(p: Provider, day = 0): string {
   const range = formatRange(p.availability.start, p.availability.end);
-  if (!availableOn(p, day)) return `Next available tomorrow, ${range}`;
-  return `${day === 0 ? "Tonight" : "Available"} ${range}`;
+  if (!availableOn(p, day)) return tr(`Next available tomorrow, ${range}`, `明天 ${range} 有空`);
+  return day === 0 ? tr(`Tonight ${range}`, `今晚 ${range}`) : tr(`Available ${range}`, `可预约 ${range}`);
 }
 
 /** Bookable start times (every 30 min) within the provider's window for a service. */

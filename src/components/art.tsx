@@ -1,6 +1,7 @@
 // Original illustrated portraits and pet artwork (no third-party images), so every
 // face is clearly fictional demo content.
 import type { AvatarStyle, PetKind } from "../lib/types";
+import { tr } from "../lib/i18n";
 
 export function Avatar({ style, size = 56, label, className = "" }: { style: AvatarStyle; size?: number; label?: string; className?: string }) {
   const { skin, hair, hairStyle, bg, shirt } = style;
@@ -86,7 +87,7 @@ function DogFace() {
 export function CarePhoto({ variant, className = "" }: { variant: "milo-coco" | "coco-walk"; className?: string }) {
   if (variant === "coco-walk") {
     return (
-      <svg viewBox="0 0 360 220" role="img" aria-label="Illustration: Coco on a leash in a park" className={`w-full ${className}`}>
+      <svg viewBox="0 0 360 220" role="img" aria-label={tr("Illustration: Coco on a leash in a park", "插画：Coco 系着牵引绳在公园里")} className={`w-full ${className}`}>
         <rect width="360" height="220" fill="#DFF3EC" />
         <circle cx="300" cy="46" r="24" fill="#FCD34D" />
         <path d="M0 150c60-20 120-24 180-14s120 8 180-6v90H0Z" fill="#86C9A5" />
@@ -113,7 +114,7 @@ export function CarePhoto({ variant, className = "" }: { variant: "milo-coco" | 
     );
   }
   return (
-    <svg viewBox="0 0 360 220" role="img" aria-label="Illustration: Milo the cat eating and Coco the dog resting at home" className={`w-full ${className}`}>
+    <svg viewBox="0 0 360 220" role="img" aria-label={tr("Illustration: Milo the cat eating and Coco the dog resting at home", "插画：猫咪 Milo 在吃饭，狗狗 Coco 在家休息")} className={`w-full ${className}`}>
       <rect width="360" height="220" fill="#FBF3E6" />
       <rect x="0" y="150" width="360" height="70" fill="#E9D8BE" />
       <rect x="24" y="26" width="110" height="80" rx="6" fill="#CDE9F5" stroke="#FFFFFF" strokeWidth="6" />

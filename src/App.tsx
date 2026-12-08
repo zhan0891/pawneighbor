@@ -19,16 +19,18 @@ import NotFound from "./pages/NotFound";
 const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const Process = lazy(() => import("./pages/Process"));
 const Testing = lazy(() => import("./pages/Testing"));
+const Presentation = lazy(() => import("./pages/Presentation"));
 
 export default function App() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/design-system") || pathname.startsWith("/process") || pathname.startsWith("/testing")) {
+  if (pathname.startsWith("/design-system") || pathname.startsWith("/process") || pathname.startsWith("/testing") || pathname.startsWith("/presentation")) {
     return (
       <Suspense fallback={<p className="p-8 text-muted">Loading…</p>}>
         <Routes>
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="/process" element={<Process />} />
           <Route path="/testing" element={<Testing />} />
+          <Route path="/presentation" element={<Presentation />} />
         </Routes>
       </Suspense>
     );

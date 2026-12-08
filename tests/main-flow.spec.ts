@@ -175,3 +175,28 @@ test("removed extras stay removed", async ({ page }) => {
   await page.goto("provider");
   await expect(page.getByText("We couldn’t find that page")).toBeVisible();
 });
+
+test("language switch translates the app and is remembered", async ({ page }) => {
+  await page.goto("home");
+  await page.getByRole("button", { name: "简体中文" }).first().click();
+  await expect(page.getByRole("link", { name: "找保姆" }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("谁来照顾你的宠物？")).toBeVisible();
+  await page.goto("sitters/alex");
+  await expect(page.getByText("通常 10 分钟内回复").first()).toBeVisible();
+  await page.goto("home");
+  await page.getByRole("button", { name: "English" }).first().click();
+  await expect(page.getByRole("link", { name: "Find a sitter" })).toBeVisible();
+});
+
+test("final presentation: keyboard navigation and sidebar link", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("home");
+  await page.getByRole("link", { name: "Final presentation" }).click();
+  await expect(page.getByText("1 / 10")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("2 / 10")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pet owners need trust before convenience" })).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByText("10 / 10")).toBeVisible();
+});

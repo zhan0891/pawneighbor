@@ -1,3 +1,5 @@
+import { getLang } from "./i18n";
+
 // All scenario dates are computed relative to "now" in Ottawa (America/Toronto)
 // so the seeded "tonight" scenario never expires.
 export const TZ = "America/Toronto";
@@ -51,21 +53,25 @@ function splitISO(iso: string) {
   return [y, m - 1, d];
 }
 
+const zh = () => getLang() === "zh";
+const LOCALE = () => (zh() ? "zh-CN" : "en-CA");
+
 export function dayLabel(offset: number, iso?: string): string {
-  if (offset === 0) return "Tonight";
-  if (offset === 1) return "Tomorrow";
-  if (offset === -1) return "Yesterday";
+  if (offset === 0) return zh() ? "今晚" : "Tonight";
+  if (offset === 1) return zh() ? "明天" : "Tomorrow";
+  if (offset === -1) return zh() ? "昨天" : "Yesterday";
   return formatDate(iso ?? dayOffsetISO(offset), { weekday: "short", month: "short", day: "numeric" });
 }
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric" }): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-CA", { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+  return new Intl.DateTimeFormat(LOCALE(), { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-/** "19:30" -> "7:30 PM" */
+/** "19:30" -> "7:30 PM" (English) or "19:30" (Chinese) */
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);
+  if (zh()) return `${h}:${String(m).padStart(2, "0")}`;
   const suffix = h >= 12 ? "PM" : "AM";
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
@@ -73,6 +79,7 @@ export function formatTime(hhmm: string): string {
 
 /** "18:00","22:00" -> "6–10 PM" (compact) */
 export function formatRange(start: string, end: string): string {
+  if (zh()) return `${formatTime(start)}–${formatTime(end)}`;
   const s = formatTime(start);
   const e = formatTime(end);
   const sameSuffix = s.slice(-2) === e.slice(-2);
@@ -111,6 +118,7 @@ export function torontoInstant(iso: string, hhmm: string): string {
 
 /** Format an ISO instant as Toronto-local time, e.g. "7:35 PM". */
 export function formatInstantTime(isoInstant: string): string {
+  if (zh()) return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(new Date(isoInstant));
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" })
     .format(new Date(isoInstant))
     .replace("a.m.", "AM")
@@ -120,15 +128,15 @@ export function formatInstantTime(isoInstant: string): string {
 export function formatInstantDay(isoInstant: string): string {
   const iso = torontoDateISO(new Date(isoInstant));
   const off = offsetFromToday(iso);
-  if (off === 0) return "Today";
-  if (off === -1) return "Yesterday";
-  if (off === 1) return "Tomorrow";
+  if (off === 0) return zh() ? "今天" : "Today";
+  if (off === -1) return zh() ? "昨天" : "Yesterday";
+  if (off === 1) return zh() ? "明天" : "Tomorrow";
   return formatDate(iso, { month: "short", day: "numeric" });
 }
 
 export function greeting(isoInstant: string): string {
   const h = Number(torontoNowHHMM(new Date(isoInstant)).slice(0, 2));
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return zh() ? "早上好" : "Good morning";
+  if (h < 17) return zh() ? "下午好" : "Good afternoon";
+  return zh() ? "晚上好" : "Good evening";
 }

@@ -1,79 +1,197 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { BookOpen, CalendarCheck, ChevronLeft, LayoutGrid, MessageCircle, Palette, RotateCcw, Search, User, CheckCircle2 } from "lucide-react";
+import { BookOpen, CalendarCheck, ChevronLeft, ClipboardList, LayoutGrid, Menu, MessageCircle, Palette, Presentation, RotateCcw, Search, Smartphone, User, CheckCircle2 } from "lucide-react";
 import { useStore, unreadCount } from "../lib/store";
+import { tr, useLang } from "../lib/i18n";
 import { Logo } from "./brand";
-import { IconButton, cx } from "./ui";
+import { IconButton, Modal, cx } from "./ui";
 import { formatInstantTime } from "../lib/time";
 
-/** Centered phone frame on desktop, full-bleed on mobile, plus a desktop side panel. */
+/** Left sidebar on desktop + centered phone frame; full-bleed app on mobile. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#E9EEEB] md:flex md:items-center md:justify-center md:gap-12 md:p-8">
-      <DesktopPanel />
-      <div
-        className={cx(
-          "relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-bg",
-          "md:mx-0 md:h-[844px] md:max-h-[calc(100dvh-4rem)] md:w-[390px] md:shrink-0 md:rounded-[44px] md:border-[10px] md:border-[#16201D] md:shadow-phone",
-        )}
-      >
-        {children}
-        <Toasts />
+    <div className="min-h-dvh bg-[#E9EEEB] md:flex">
+      <SiteSidebar showTask />
+      <div className="md:flex md:min-h-dvh md:flex-1 md:items-center md:justify-center md:p-8">
+        <div
+          className={cx(
+            "relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-bg",
+            "md:mx-0 md:h-[844px] md:max-h-[calc(100dvh-4rem)] md:w-[390px] md:shrink-0 md:rounded-[44px] md:border-[10px] md:border-[#16201D] md:shadow-phone",
+          )}
+        >
+          {children}
+          <Toasts />
+        </div>
       </div>
     </div>
   );
 }
 
-function DesktopPanel() {
-  const { reset, toast, state, now } = useStore();
-  const nav = useNavigate();
+const DOC_ROUTES = ["/design-system", "/process", "/testing", "/presentation"];
+
+function useSiteLinks() {
+  return [
+    { to: "/home", label: tr("Prototype", "原型"), icon: Smartphone, app: true },
+    { to: "/design-system", label: tr("Design system", "设计系统"), icon: Palette },
+    { to: "/process", label: tr("Research & process", "研究与过程"), icon: BookOpen },
+    { to: "/testing", label: tr("Usability testing", "可用性测试"), icon: ClipboardList },
+    { to: "/presentation", label: tr("Final presentation", "期末展示"), icon: Presentation },
+  ];
+}
+
+function SiteNavList({ onNavigate }: { onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  const links = useSiteLinks();
   return (
-    <aside className="hidden w-[300px] shrink-0 flex-col gap-6 md:flex" aria-label="About this prototype">
-      <Logo size={40} />
-      <div>
-        <p className="text-caption font-semibold tracking-wide text-primary uppercase">MAD9034 · Assignment 6</p>
-        <h1 className="mt-1 text-h2 font-extrabold">Clickable high-fidelity prototype</h1>
-        <p className="mt-2 text-body text-muted">A local pet care marketplace for busy owners in Ottawa. All people, prices, reviews and messages are fictional demo data.</p>
+    <nav aria-label={tr("Project", "项目")}>
+      <ul className="flex flex-col gap-1">
+        {links.map((l) => {
+          const active = l.app ? !DOC_ROUTES.some((r) => pathname.startsWith(r)) : pathname.startsWith(l.to);
+          return (
+            <li key={l.to}>
+              <Link
+                to={l.to}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  "flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-label font-semibold transition-colors",
+                  active ? "bg-secondary text-primary-pressed" : "text-ink hover:bg-chip",
+                )}
+              >
+                <l.icon className={cx("size-5", active ? "text-primary-pressed" : "text-muted")} aria-hidden />
+                {l.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function SidebarFooter() {
+  const { reset, toast, state } = useStore();
+  const nav = useNavigate();
+  const added = state.bookings.filter((b) => !b.seeded).length;
+  return (
+    <div className="flex flex-col gap-3 border-t border-line pt-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-caption font-semibold text-muted">{tr("Language", "语言")}</span>
+        <LangSwitch />
       </div>
-      <div className="rounded-card bg-surface p-4 shadow-card">
-        <p className="text-label font-bold">Test task</p>
-        <p className="mt-1 text-label text-muted">
-          “You unexpectedly need to work late tonight. Find and book a trustworthy nearby pet sitter who is available this evening. Make sure the sitter knows how to care for your pets, then check the care update.”
-        </p>
-        <p className="mt-3 text-caption text-muted">Demo clock: {formatInstantTime(now())} · Ottawa</p>
+      <button
+        type="button"
+        onClick={() => {
+          reset();
+          nav("/home");
+          toast(tr("Demo data reset", "演示数据已重置"));
+        }}
+        className="flex min-h-10 items-center gap-2.5 rounded-[12px] px-3 text-label font-medium text-ink hover:bg-chip"
+      >
+        <RotateCcw className="size-4 text-muted" aria-hidden /> {tr("Reset demo data", "重置演示数据")}
+        {added > 0 && <span className="ml-auto text-caption text-muted">{tr(`${added} new`, `新增 ${added}`)}</span>}
+      </button>
+    </div>
+  );
+}
+
+/** Desktop left sidebar shared by every page. */
+function SiteSidebar({ showTask }: { showTask?: boolean }) {
+  const { now } = useStore();
+  return (
+    <aside
+      className="sticky top-0 hidden h-dvh w-[252px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface p-4 md:flex print:hidden"
+      aria-label={tr("Site navigation", "网站导航")}
+    >
+      <Link to="/home" className="px-1 pt-1" aria-label={tr("PawNeighbor prototype home", "PawNeighbor 原型首页")}>
+        <Logo size={34} />
+      </Link>
+      <p className="-mt-3 px-1 text-caption text-muted">MAD9034 · Viggo (Wei Zhang)</p>
+      <SiteNavList />
+      {showTask && (
+        <div className="rounded-card bg-bg p-3.5">
+          <p className="text-caption font-bold tracking-wide text-primary uppercase">{tr("Test task", "测试任务")}</p>
+          <p className="mt-1 text-caption leading-[18px] text-muted">
+            {tr(
+              "You need to work late tonight. Find and book a trustworthy sitter for this evening, make sure they know how to care for your pets, then check the care update.",
+              "你今晚要加班。请找到并预约一位今晚有空、可信的保姆，确保他知道怎么照顾你的宠物，然后查看照护动态。",
+            )}
+          </p>
+          <p className="mt-2 text-caption text-muted">
+            {tr("Demo clock", "演示时钟")}: {formatInstantTime(now())} · {tr("Ottawa", "渥太华")}
+          </p>
+        </div>
+      )}
+      <div className="mt-auto">
+        <SidebarFooter />
       </div>
-      <nav className="flex flex-col gap-1" aria-label="Project documentation">
-        <PanelLink to="/design-system" icon={<Palette className="size-5" aria-hidden />}>
-          Design system
-        </PanelLink>
-        <PanelLink to="/process" icon={<BookOpen className="size-5" aria-hidden />}>
-          Research, decisions &amp; test log
-        </PanelLink>
-        <button
-          type="button"
-          onClick={() => {
-            reset();
-            nav("/home");
-            toast("Demo data reset");
-          }}
-          className="flex min-h-11 items-center gap-3 rounded-field px-3 text-label font-medium text-ink hover:bg-surface"
-        >
-          <RotateCcw className="size-5 text-muted" aria-hidden /> Reset demo data
-          <span className="ml-auto text-caption text-muted">{state.bookings.filter((b) => !b.seeded).length} new</span>
-        </button>
-      </nav>
     </aside>
   );
 }
 
-function PanelLink({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
+/** Mobile top bar with a menu drawer (doc pages and the presentation). */
+function MobileTopBar() {
+  const [open, setOpen] = useState(false);
   return (
-    <Link to={to} className="flex min-h-11 items-center gap-3 rounded-field px-3 text-label font-medium text-ink hover:bg-surface">
-      <span className="text-muted">{icon}</span>
-      {children}
-    </Link>
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-2.5 backdrop-blur md:hidden print:hidden">
+      <Link to="/home" aria-label={tr("PawNeighbor prototype home", "PawNeighbor 原型首页")}>
+        <Logo size={30} />
+      </Link>
+      <IconButton label={tr("Open menu", "打开菜单")} onClick={() => setOpen(true)} className="border border-line bg-surface">
+        <Menu className="size-5" aria-hidden />
+      </IconButton>
+      <Modal open={open} onClose={() => setOpen(false)} title={tr("Menu", "菜单")}>
+        <div className="flex flex-col gap-4">
+          <SiteNavList onNavigate={() => setOpen(false)} />
+          <SidebarFooter />
+        </div>
+      </Modal>
+    </header>
   );
 }
+
+/** Page frame for non-app pages: left sidebar on desktop, top bar + menu on mobile. */
+export function SiteFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-bg md:flex">
+      <SiteSidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** EN | 中文 segmented switch. */
+export function LangSwitch({ className }: { className?: string }) {
+  const { lang, setLang } = useLang();
+  return (
+    <div role="group" aria-label="Language / 语言" className={cx("inline-flex rounded-full bg-chip p-0.5 text-caption font-bold", className)}>
+      {(
+        [
+          ["en", "EN", "English"],
+          ["zh", "中文", "简体中文"],
+        ] as const
+      ).map(([v, label, full]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={lang === v}
+          aria-label={full}
+          onClick={() => setLang(v)}
+          className={cx(
+            "min-h-8 min-w-11 rounded-full px-2.5 transition-colors focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none",
+            lang === v ? "bg-surface text-primary-pressed shadow-sm" : "text-muted hover:text-ink",
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 
 export function useBack(fallback: string) {
   const navigate = useNavigate();
@@ -114,7 +232,7 @@ export function Screen({
         (title && (
           <header className="z-10 flex min-h-14 shrink-0 items-center gap-1 bg-bg/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur">
             {back ? (
-              <IconButton label="Back" onClick={goBack} className="border border-line bg-surface">
+              <IconButton label={tr("Back", "返回")} onClick={goBack} className="border border-line bg-surface">
                 <ChevronLeft className="size-6" aria-hidden />
               </IconButton>
             ) : (
@@ -138,12 +256,12 @@ function OwnerNav() {
   const unread = state.conversations.reduce((n, c) => n + unreadCount(c), 0);
   const upcoming = state.bookings.filter((b) => b.status === "pending" || b.status === "confirmed").length;
   return (
-    <nav aria-label="Main" className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
+    <nav aria-label={tr("Main", "主导航")} className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
       <ul className="grid grid-cols-4">
-        <NavItem to="/home" icon={Search} label="Find Care" match={["/home", "/find", "/search", "/sitters", "/booking/"]} />
-        <NavItem to="/bookings" icon={CalendarCheck} label="Bookings" badge={upcoming} match={["/bookings"]} />
-        <NavItem to="/messages" icon={MessageCircle} label="Messages" badge={unread} badgeLabel="unread" match={["/messages"]} />
-        <NavItem to="/profile" icon={User} label="Profile" match={["/profile"]} />
+        <NavItem to="/home" icon={Search} label={tr("Find Care", "找保姆")} match={["/home", "/find", "/search", "/sitters", "/booking/"]} />
+        <NavItem to="/bookings" icon={CalendarCheck} label={tr("Bookings", "预约")} badge={upcoming} match={["/bookings"]} />
+        <NavItem to="/messages" icon={MessageCircle} label={tr("Messages", "消息")} badge={unread} badgeLabel={tr("unread", "条未读")} match={["/messages"]} />
+        <NavItem to="/profile" icon={User} label={tr("Profile", "我的")} match={["/profile"]} />
       </ul>
     </nav>
   );
@@ -154,7 +272,7 @@ function NavItem({
   icon: Icon,
   label,
   badge,
-  badgeLabel = "active",
+  badgeLabel = tr("active", "个进行中"),
   match,
 }: {
   to: string;
@@ -210,36 +328,12 @@ export function DocPage({ title, intro, children }: { title: string; intro: Reac
     document.title = `${title} · PawNeighbor`;
   }, [title]);
   return (
-    <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-          <Link to="/home" aria-label="PawNeighbor prototype home">
-            <Logo size={32} />
-          </Link>
-          <nav aria-label="Documentation" className="flex flex-wrap gap-1 text-label font-medium">
-            <DocLink to="/home">Prototype</DocLink>
-            <DocLink to="/design-system">Design system</DocLink>
-            <DocLink to="/process">Process</DocLink>
-            <DocLink to="/testing">Testing</DocLink>
-          </nav>
-        </div>
-      </header>
-      <main id="main" className="mx-auto max-w-5xl px-5 pt-8 pb-20">
+    <SiteFrame>
+      <main id="main" className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 md:px-10">
         <h1 className="text-h1 font-extrabold sm:text-[36px] sm:leading-[44px]">{title}</h1>
         <div className="mt-3 max-w-3xl text-body text-muted">{intro}</div>
         {children}
       </main>
-    </div>
-  );
-}
-
-function DocLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) => cx("rounded-full px-3 py-2", isActive ? "bg-secondary text-primary-pressed" : "text-ink hover:bg-surface")}
-    >
-      {children}
-    </NavLink>
+    </SiteFrame>
   );
 }

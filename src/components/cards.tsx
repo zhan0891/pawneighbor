@@ -8,6 +8,8 @@ import { money } from "../lib/pricing";
 import { ownerPets } from "../lib/store";
 import { dayLabel, formatInstantTime, formatTime, offsetFromToday } from "../lib/time";
 import type { Booking, Provider, ServiceId } from "../lib/types";
+import { tr } from "../lib/i18n";
+import { lService } from "../lib/mock-data-zh";
 
 export function SitterCard({ p, service, day = 0, to }: { p: Provider; service: ServiceId; day?: number; to: string }) {
   const price = p.prices[service];
@@ -24,7 +26,7 @@ export function SitterCard({ p, service, day = 0, to }: { p: Provider; service: 
             </h3>
             <p className="shrink-0 text-right">
               <span className="text-h5 font-bold text-ink">{price != null ? money(price) : "—"}</span>
-              <span className="block text-caption text-muted">per visit</span>
+              <span className="block text-caption text-muted">{tr("per visit", "每次")}</span>
             </p>
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -32,7 +34,7 @@ export function SitterCard({ p, service, day = 0, to }: { p: Provider; service: 
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <VerifiedBadge verified={p.verified} />
-            <span className="inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-caption font-medium text-muted">{p.years} yrs experience</span>
+            <span className="inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-caption font-medium text-muted">{tr(`${p.years} yrs experience`, `${p.years} 年经验`)}</span>
           </div>
         </div>
       </div>
@@ -65,7 +67,7 @@ export function MiniSitterCard({ p }: { p: Provider }) {
         <VerifiedBadge verified={p.verified} compact />
       </div>
       <p className="text-caption text-muted">
-        {p.distanceKm} km · from {money(Math.min(...Object.values(p.prices)))}
+        {p.distanceKm} km · {tr("from", "起价")} {money(Math.min(...Object.values(p.prices)))}
       </p>
     </Link>
   );
@@ -73,8 +75,8 @@ export function MiniSitterCard({ p }: { p: Provider }) {
 
 export function bookingWhen(b: Booking) {
   const off = offsetFromToday(b.dateISO);
-  const label = off === 0 ? "Today" : dayLabel(off, b.dateISO);
-  return `${label}, ${formatTime(b.start)}–${formatTime(b.end)}`;
+  const label = off === 0 ? tr("Today", "今天") : dayLabel(off, b.dateISO);
+  return `${label}${tr(", ", " ")}${formatTime(b.start)}–${formatTime(b.end)}`;
 }
 
 export function BookingCard({ b, to, providerView }: { b: Booking; to: string; providerView?: boolean }) {
@@ -98,7 +100,7 @@ export function BookingCard({ b, to, providerView }: { b: Booking; to: string; p
           )}
           <div className="min-w-0">
             <p className="truncate text-h6 font-bold">
-              {providerView ? `Maya Chen · ${pets.map((x) => x.name).join(" & ")}` : `${serviceById(b.service).name} with ${p.firstName}`}
+              {providerView ? `Maya Chen · ${pets.map((x) => x.name).join(" & ")}` : tr(`${serviceById(b.service).name} with ${p.firstName}`, `${p.firstName} · ${lService(serviceById(b.service)).name}`)}
             </p>
             <p className="text-label text-muted">{bookingWhen(b)}</p>
           </div>
@@ -110,7 +112,7 @@ export function BookingCard({ b, to, providerView }: { b: Booking; to: string; p
         <span className="flex items-center gap-3 text-label text-muted">
           {b.updates.length > 0 && (
             <span className="inline-flex items-center gap-1 text-primary">
-              <Camera className="size-4" aria-hidden /> Update {formatInstantTime(b.updates[b.updates.length - 1].sentAt)}
+              <Camera className="size-4" aria-hidden /> {tr("Update", "动态")} {formatInstantTime(b.updates[b.updates.length - 1].sentAt)}
             </span>
           )}
           <span className="font-semibold text-ink">{b.id}</span>
@@ -124,15 +126,15 @@ export function PriceRows({ price, fee, total, className }: { price: number; fee
   return (
     <dl className={cx("flex flex-col gap-2 text-body", className)}>
       <div className="flex justify-between">
-        <dt className="text-muted">Visit price</dt>
+        <dt className="text-muted">{tr("Visit price", "服务价格")}</dt>
         <dd>{money(price, { cents: true })}</dd>
       </div>
       <div className="flex justify-between">
-        <dt className="text-muted">PawNeighbor service fee</dt>
+        <dt className="text-muted">{tr("PawNeighbor service fee", "PawNeighbor 服务费")}</dt>
         <dd>{money(fee, { cents: true })}</dd>
       </div>
       <div className="flex justify-between border-t border-line pt-2 font-bold">
-        <dt>Total (CAD)</dt>
+        <dt>{tr("Total (CAD)", "合计（加元）")}</dt>
         <dd>{money(total, { cents: true })}</dd>
       </div>
     </dl>

@@ -5,7 +5,7 @@ import type { Booking, BookingStatus, CareUpdate, Conversation, Message, Role } 
 
 // Versioned key: bump STORAGE_VERSION when the shape changes so stale data is discarded.
 export const STORAGE_KEY = "pawneighbor:state";
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 
 export interface AppState {
   version: number;
@@ -41,10 +41,11 @@ function seed(): AppState {
         id: "u-seed",
         sentAt: torontoInstant(lastWeek, "12:36"),
         note: "Coco did a lovely loop around the park and drank lots of water after. Harness is back on the hook.",
+        noteZh: "Coco 在公园绕了一大圈，回来喝了很多水。牵引绳已经挂回挂钩上了。",
         checklist: [
-          { label: "30-min walk", done: true },
-          { label: "Fresh water", done: true },
-          { label: "Door locked", done: true },
+          { label: "30-min walk", labelZh: "散步 30 分钟", done: true },
+          { label: "Fresh water", labelZh: "换了清水", done: true },
+          { label: "Door locked", labelZh: "已锁门", done: true },
         ],
         photo: "coco-walk",
       },
@@ -65,12 +66,14 @@ function seed(): AppState {
             id: "m1",
             from: "owner",
             text: "Hi Alex! Do you take cats that like to dash out the front door? Thinking of booking you sometime.",
+            textZh: "Alex 你好！你能照顾喜欢往门外冲的猫吗？我在考虑之后预约你。",
             sentAt: torontoInstant(threeDaysAgo, "20:02"),
           },
           {
             id: "m2",
             from: "provider",
             text: "Hi Maya! Yes — I always come in with the door just barely open and close it behind me before putting anything down. Happy to meet Milo and Coco first if that helps.",
+            textZh: "Maya 你好！可以的——我进门时只开一条缝，放下东西前先把门关好。如果你愿意，也可以先见见 Milo 和 Coco。",
             sentAt: torontoInstant(threeDaysAgo, "20:11"),
           },
         ],
@@ -83,9 +86,10 @@ function seed(): AppState {
             id: "m1",
             from: "provider",
             text: "All done! Coco was great today. I hung the harness back on the hook.",
+            textZh: "都弄好了！Coco 今天很乖。牵引绳已经挂回挂钩上了。",
             sentAt: torontoInstant(lastWeek, "12:37"),
           },
-          { id: "m2", from: "owner", text: "Thank you so much, Jordan!", sentAt: torontoInstant(lastWeek, "12:52") },
+          { id: "m2", from: "owner", text: "Thank you so much, Jordan!", textZh: "太感谢你了，Jordan！", sentAt: torontoInstant(lastWeek, "12:52") },
         ],
       },
     ],
@@ -182,7 +186,7 @@ interface Store {
   createBooking: (b: Omit<Booking, "id" | "createdAt" | "status" | "updates">) => Booking;
   setStatus: (id: string, status: BookingStatus) => void;
   completeWithUpdate: (id: string, update: Omit<CareUpdate, "id" | "sentAt">, sentAt?: string) => void;
-  sendMessage: (providerId: string, from: Message["from"], text: string, opts?: { simulated?: boolean; system?: boolean }) => void;
+  sendMessage: (providerId: string, from: Message["from"], text: string, opts?: { simulated?: boolean; system?: boolean; textZh?: string }) => void;
   markRead: (providerId: string) => void;
   reset: () => void;
   toast: (text: string) => void;
@@ -227,7 +231,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         dispatch({
           type: "sendMessage",
           providerId: p.id,
-          message: { id: `sys-${booking.id}`, from: "owner", text: `Booking request ${booking.id} sent to ${p.firstName}.`, sentAt: now(), system: true },
+          message: { id: `sys-${booking.id}`, from: "owner", text: `Booking request ${booking.id} sent to ${p.firstName}.`, textZh: `已向 ${p.firstName} 发送预约请求 ${booking.id}。`, sentAt: now(), system: true },
         });
         return booking;
       },

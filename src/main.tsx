@@ -6,13 +6,16 @@ import "@fontsource-variable/inter";
 import "./index.css";
 import App from "./App";
 import { StoreProvider } from "./lib/store";
+import { LangProvider } from "./lib/i18n";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-      <StoreProvider>
-        <App />
-      </StoreProvider>
+      <LangProvider>
+        <StoreProvider>
+          <App />
+        </StoreProvider>
+      </LangProvider>
     </BrowserRouter>
   </StrictMode>,
 );

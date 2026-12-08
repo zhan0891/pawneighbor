@@ -3,16 +3,19 @@ import { Link, useSearchParams } from "react-router";
 import { ArrowUpDown, BadgeCheck, SearchX } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Button, Chip, Dropdown, Skeleton } from "../components/ui";
-import { SORT_OPTIONS } from "../components/options";
+import { sortOptions } from "../components/options";
 import { SitterCard } from "../components/cards";
 import { DEFAULT_FILTERS, WINDOWS, filtersToParams, paramsToFilters, searchProviders } from "../lib/availability";
-import { PET_KIND_LABEL, serviceById } from "../lib/mock-data";
+import { serviceById } from "../lib/mock-data";
+import { lService, petKindLabel } from "../lib/mock-data-zh";
+import { useLang } from "../lib/i18n";
 import { dayLabel } from "../lib/time";
 import type { SearchFilters } from "../lib/types";
 
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
+  const { t } = useLang();
   const filters = useMemo(() => paramsToFilters(params), [params]);
   const results = useMemo(() => searchProviders(filters), [filters]);
   const [loading, setLoading] = useState(true);
@@ -28,28 +31,29 @@ export default function Search() {
   // replace: true so Back from results goes to the previous screen, not each filter tweak.
   const update = (patch: Partial<SearchFilters>) => setParams(filtersToParams({ ...filters, ...patch }), { replace: true });
 
-  const dayText = filters.day === 0 ? "Tonight" : dayLabel(filters.day);
-  const petText = filters.pets.length ? filters.pets.map((k) => PET_KIND_LABEL[k].replace(/s$/, "")).join(" + ") : "Any pet";
+  const dayText = filters.day === 0 ? t("Tonight", "今晚") : dayLabel(filters.day);
+  const serviceName = lService(serviceById(filters.service)).name;
+  const petText = filters.pets.length ? filters.pets.map((k) => petKindLabel(k, false)).join(" + ") : t("Any pet", "任何宠物");
 
   return (
-    <Screen title="Available sitters" back="/home" nav="owner">
+    <Screen title={t("Available sitters", "可预约的保姆")} back="/home" nav="owner">
       <div className="sticky top-0 z-10 border-b border-line bg-bg/95 px-5 pt-3 pb-3 backdrop-blur">
         <Link
           to="/find"
           className="flex w-full items-center gap-3 rounded-[16px] bg-surface px-4 py-3 text-left shadow-card ring-1 ring-line hover:ring-primary/50 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none"
-          aria-label={`Edit search: ${serviceById(filters.service).name}, ${dayText}, ${WINDOWS[filters.window].label}, ${petText}`}
+          aria-label={`${t("Edit search", "修改搜索")}: ${serviceName}, ${dayText}, ${WINDOWS[filters.window].label}, ${petText}`}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-h6 font-bold">{serviceById(filters.service).name}</span>
+            <span className="block truncate text-h6 font-bold">{serviceName}</span>
             <span className="block truncate text-caption text-muted">
               {dayText} · {WINDOWS[filters.window].label} · {petText}
             </span>
           </span>
-          <span className="rounded-full bg-secondary px-3 py-1.5 text-label font-bold text-primary-pressed">Edit</span>
+          <span className="rounded-full bg-secondary px-3 py-1.5 text-label font-bold text-primary-pressed">{t("Edit", "修改")}</span>
         </Link>
-        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5" role="group" aria-label="Quick filters">
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5" role="group" aria-label={t("Quick filters", "快速筛选")}>
           <Chip selected={filters.verifiedOnly} onClick={() => update({ verifiedOnly: !filters.verifiedOnly })} icon={<BadgeCheck className="size-4" aria-hidden />}>
-            Verified only
+            {t("Verified only", "只看已认证")}
           </Chip>
         </div>
       </div>
@@ -57,14 +61,14 @@ export default function Search() {
       <div className="px-5 pt-4 pb-8">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-label text-muted" aria-live="polite">
-            {loading ? "Searching…" : `${results.length} ${results.length === 1 ? "sitter" : "sitters"} · CAD`}
+            {loading ? t("Searching…", "搜索中…") : t(`${results.length} ${results.length === 1 ? "sitter" : "sitters"} · CAD`, `${results.length} 位保姆 · 加元`)}
           </p>
           <Dropdown
             variant="chip"
-            ariaLabel="Sort by"
+            ariaLabel={t("Sort by", "排序方式")}
             value={filters.sort}
             onChange={(v) => update({ sort: v })}
-            options={SORT_OPTIONS}
+            options={sortOptions()}
             icon={<ArrowUpDown className="size-4" aria-hidden />}
             menuWidth="240px"
             align="right"
@@ -100,10 +104,10 @@ export default function Search() {
               <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-secondary text-primary">
                 <SearchX className="size-7" aria-hidden />
               </div>
-              <h2 className="text-h4 font-bold">No sitters match</h2>
-              <p className="mt-1.5 max-w-xs text-body text-muted">Try a different time, or turn off “Verified only”.</p>
+              <h2 className="text-h4 font-bold">{t("No sitters match", "没有符合条件的保姆")}</h2>
+              <p className="mt-1.5 max-w-xs text-body text-muted">{t("Try a different time, or turn off “Verified only”.", "试试换个时间，或关闭“只看已认证”。")}</p>
               <Button className="mt-5" variant="secondary" onClick={() => setParams(filtersToParams({ ...DEFAULT_FILTERS, service: filters.service, day: filters.day }), { replace: true })}>
-                Reset filters
+                {t("Reset filters", "重置筛选")}
               </Button>
             </div>
           </div>

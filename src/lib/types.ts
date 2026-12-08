@@ -88,6 +88,7 @@ export interface SearchFilters {
 
 export interface ChecklistItem {
   label: string;
+  labelZh?: string;
   done: boolean;
 }
 
@@ -95,6 +96,7 @@ export interface CareUpdate {
   id: string;
   sentAt: string; // ISO
   note: string;
+  noteZh?: string;
   checklist: ChecklistItem[];
   photo: "milo-coco" | "coco-walk";
 }
@@ -124,6 +126,8 @@ export interface Message {
   id: string;
   from: "owner" | "provider";
   text: string;
+  /** Chinese version for seeded / scripted demo text (user-typed messages have none). */
+  textZh?: string;
   sentAt: string;
   simulated?: boolean;
   system?: boolean;

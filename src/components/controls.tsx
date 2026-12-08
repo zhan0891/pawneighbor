@@ -2,6 +2,7 @@
 // Each follows the matching WAI-ARIA pattern: listbox, slider, radiogroup, checkbox.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { tr } from "../lib/i18n";
 
 function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -338,7 +339,7 @@ export function DayStrip({
           >
             <span className={cx("text-caption font-semibold", sel ? "text-white/90" : d.disabled ? "" : "text-muted")}>{d.top}</span>
             <span className="font-heading text-h4 font-extrabold">{d.main}</span>
-            {d.disabled && <span className="text-[10px] leading-3">Full</span>}
+            {d.disabled && <span className="text-[10px] leading-3">{tr("Full", "已满")}</span>}
           </button>
         );
       })}

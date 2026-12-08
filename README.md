@@ -6,7 +6,8 @@ MAD9034 Major Project · Assignment 6 (Mid-Term: Prototype), Algonquin College.
 - **Live demo:** https://zhan0891.github.io/pawneighbor/
 - **Design system:** https://zhan0891.github.io/pawneighbor/design-system
 - **Research, decisions & test log:** https://zhan0891.github.io/pawneighbor/process
-- **Usability testing documentation (A7):** https://zhan0891.github.io/pawneighbor/testing
+- **Usability testing (A7/A8):** https://zhan0891.github.io/pawneighbor/testing
+- **Final presentation (A8):** https://zhan0891.github.io/pawneighbor/presentation
 
 > Everything in this prototype is fictional demo data: sitters, reviews, ratings, verification badges, prices (illustrative CAD) and messages. There is no backend, payment, account or real communication. Sitter replies are scripted and labelled "simulated".
 
@@ -34,6 +35,7 @@ The scenario always takes place "today" with a demo clock that starts at 4:20 PM
 | `/messages`, `/messages/:id` | Conversations and chat with simulated replies |
 | `/profile` | Maya, My Pets, links to docs, reset demo data |
 | `/testing` | Assignment 7 usability testing documentation: test plan, script, NDA, note-taking template (printable) |
+| `/presentation` | Final presentation (A8): 10 slides, ← → / F full screen / N speaker notes; testing slide reads results from `/testing` |
 | `/design-system` | Visual style guide with live components and computed contrast ratios |
 | `/process` | Research → decisions trace, Assignment 5 feedback → changes, classmate test log, limitations |
 
@@ -50,6 +52,12 @@ npm run test:e2e     # Playwright: main flow, deep links, empty state, corrupt s
 ```
 
 The first `test:e2e` run may need `npx playwright install chromium`.
+
+## Navigation & language
+
+On desktop every page has a left sidebar: Prototype · Design system · Research & process · Usability testing · Final presentation, plus the language switch and “Reset demo data”. On phones the doc pages use a menu button instead.
+
+The whole site switches between **English (default)** and **简体中文** (sidebar, Home header or Profile). The choice is remembered in the browser.
 
 ## Visual direction
 

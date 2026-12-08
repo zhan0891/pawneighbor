@@ -1,0 +1,516 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Camera, Check, Maximize, MessageCircle, NotebookPen, Search, Sparkles } from "lucide-react";
+import { LogoMark, Wordmark } from "../components/brand";
+import { Avatar, PetAvatar } from "../components/art";
+import { providerById } from "../lib/mock-data";
+import { useLang } from "../lib/i18n";
+import { cx } from "../components/ui";
+import { SiteFrame } from "../components/layout";
+
+// Assignment 8 — Final presentation (6–8 min), built as slides inside the project.
+// ← / → or Space to move, F for full screen, N for speaker notes.
+// The testing slide reads the results recorded on /testing (same browser).
+
+const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+const TEST_KEY = "pawneighbor:usability-tests:v1";
+const TASK_IDS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];
+
+interface TestSummary {
+  tested: number;
+  tasksDone: number;
+  tasksSuccess: number;
+  avgSus: number | null;
+  perTask: { id: string; n: number; ok: number }[];
+}
+
+function readTests(): TestSummary {
+  const empty: TestSummary = { tested: 0, tasksDone: 0, tasksSuccess: 0, avgSus: null, perTask: TASK_IDS.map((id) => ({ id, n: 0, ok: 0 })) };
+  try {
+    const raw = localStorage.getItem(TEST_KEY);
+    if (!raw) return empty;
+    const data = JSON.parse(raw) as Record<string, { tasks: Record<string, { result: string }>; sus: (number | null)[] }>;
+    const sessions = Object.values(data);
+    const sus = sessions
+      .map((s) => (s.sus?.every((v) => v != null) ? s.sus.reduce<number>((a, v, i) => a + (i % 2 === 0 ? (v as number) - 1 : 5 - (v as number)), 0) * 2.5 : null))
+      .filter((v): v is number => v != null);
+    const results = sessions.flatMap((s) => TASK_IDS.map((id) => s.tasks?.[id]?.result).filter(Boolean));
+    return {
+      tested: sessions.filter((s) => TASK_IDS.some((id) => s.tasks?.[id]?.result) || s.sus?.every((v) => v != null)).length,
+      tasksDone: results.length,
+      tasksSuccess: results.filter((r) => r === "success").length,
+      avgSus: sus.length ? Math.round((sus.reduce((a, b) => a + b, 0) / sus.length) * 10) / 10 : null,
+      perTask: TASK_IDS.map((id) => {
+        const r = sessions.map((s) => s.tasks?.[id]?.result).filter(Boolean);
+        return { id, n: r.length, ok: r.filter((x) => x === "success").length };
+      }),
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export default function Presentation() {
+  const { t } = useLang();
+  const tests = useMemo(readTests, []);
+  const slides = useSlides(tests);
+  const [i, setI] = useState(() => {
+    const n = Number(new URLSearchParams(location.search).get("s"));
+    return Number.isInteger(n) && n >= 1 && n <= slides.length ? n - 1 : 0;
+  });
+  const [notes, setNotes] = useState(false);
+  const stage = useRef<HTMLElement>(null);
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stage.current?.requestFullscreen?.();
+  }, []);
+  const go = useCallback((n: number) => setI(Math.max(0, Math.min(slides.length - 1, n))), [slides.length]);
+
+  useEffect(() => {
+    document.title = `${t("Final presentation", "期末展示")} · PawNeighbor`;
+    const url = new URL(location.href);
+    url.searchParams.set("s", String(i + 1));
+    history.replaceState(history.state, "", url);
+  }, [i, t]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest("input, textarea")) return;
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+        e.preventDefault();
+        go(i + 1);
+      } else if (["ArrowLeft", "PageUp"].includes(e.key)) {
+        e.preventDefault();
+        go(i - 1);
+      } else if (e.key === "Home") go(0);
+      else if (e.key === "End") go(slides.length - 1);
+      else if (e.key.toLowerCase() === "f") toggleFullscreen();
+      else if (e.key.toLowerCase() === "n") setNotes((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [i, go, slides.length, toggleFullscreen]);
+
+  const s = slides[i];
+  return (
+    <SiteFrame>
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#E9EEEB]">
+      <header className="flex items-center gap-3 px-4 py-2.5 print:hidden">
+        <h1 className="text-h5 font-extrabold">{t("Final presentation", "期末展示")}</h1>
+        <span className="hidden text-caption text-muted lg:inline">{t("← → to move · F full screen · N notes", "← → 翻页 · F 全屏 · N 备注")}</span>
+        <span className="ml-auto text-label text-muted" aria-live="polite">
+          {i + 1} / {slides.length}
+        </span>
+        <IconBtn label={t("Speaker notes (N)", "演讲备注（N）")} onClick={() => setNotes((v) => !v)} active={notes}>
+          <NotebookPen className="size-4" aria-hidden />
+        </IconBtn>
+        <IconBtn label={t("Full screen (F)", "全屏（F）")} onClick={toggleFullscreen}>
+          <Maximize className="size-4" aria-hidden />
+        </IconBtn>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 pb-4">
+        <section
+          ref={stage}
+          aria-roledescription="slide"
+          aria-label={`${i + 1} / ${slides.length}: ${s.title}`}
+          className="relative aspect-video w-full max-w-[min(1280px,calc((100dvh-150px)*16/9))] overflow-hidden rounded-[24px] bg-surface shadow-phone fullscreen:max-w-none fullscreen:rounded-none"
+        >
+          <div key={i} className="absolute inset-0 flex animate-fade-up flex-col p-[4.5%] text-[clamp(11px,1.35vw,18px)]">
+            {s.kicker && <p className="text-[0.8em] font-bold tracking-[0.12em] text-primary uppercase">{s.kicker}</p>}
+            {s.title && !s.bare && <h1 className="mt-[0.3em] font-heading text-[2.2em] leading-[1.15] font-extrabold text-ink">{s.title}</h1>}
+            <div className={cx("min-h-0 flex-1", !s.bare && "mt-[1.6em]")}>{s.body}</div>
+            <div className="pointer-events-none absolute right-[3%] bottom-[3%] flex items-center gap-2 opacity-70">
+              <LogoMark size={22} />
+              <span className="text-[0.7em] text-muted">{i + 1}</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="flex items-center justify-center gap-3 pb-4 print:hidden">
+        <IconBtn label={t("Previous slide", "上一页")} onClick={() => go(i - 1)} disabled={i === 0}>
+          <ArrowLeft className="size-5" aria-hidden />
+        </IconBtn>
+        <div className="flex gap-1.5" role="tablist" aria-label={t("Slides", "幻灯片")}>
+          {slides.map((x, n) => (
+            <button
+              key={n}
+              role="tab"
+              aria-selected={n === i}
+              aria-label={`${n + 1}: ${x.title}`}
+              onClick={() => go(n)}
+              className={cx("h-2 rounded-full transition-all", n === i ? "w-6 bg-primary" : "w-2 bg-line-strong/40 hover:bg-line-strong")}
+            />
+          ))}
+        </div>
+        <IconBtn label={t("Next slide", "下一页")} onClick={() => go(i + 1)} disabled={i === slides.length - 1}>
+          <ArrowRight className="size-5" aria-hidden />
+        </IconBtn>
+      </footer>
+
+      {notes && (
+        <aside className="mx-auto mb-4 w-full max-w-[1280px] rounded-card bg-ink px-5 py-4 text-body text-white print:hidden" aria-label={t("Speaker notes", "演讲备注")}>
+          <p className="text-caption font-bold tracking-wide text-secondary-strong uppercase">
+            {t("Speaker notes", "演讲备注")} · {s.time}
+          </p>
+          <p className="mt-1">{s.notes}</p>
+        </aside>
+      )}
+    </div>
+    </SiteFrame>
+  );
+}
+
+function IconBtn({ label, onClick, children, disabled, active }: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
+      className={cx(
+        "flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-card hover:bg-secondary disabled:opacity-40",
+        active && "bg-primary text-white hover:bg-primary-hover",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+interface Slide {
+  kicker?: string;
+  title: string;
+  body: ReactNode;
+  notes: string;
+  time: string;
+  bare?: boolean;
+}
+
+function useSlides(tests: TestSummary): Slide[] {
+  const { t } = useLang();
+  const alex = providerById("alex")!;
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  const taskName: Record<string, string> = {
+    t1: t("Find a sitter tonight", "找到今晚有空的保姆"),
+    t2: t("Book with care instructions", "预约并写照护说明"),
+    t3: t("Say the total price", "说出总价"),
+    t4: t("Find the photo update", "找到照片动态"),
+    t5: t("Open a sitter’s profile", "打开保姆资料"),
+    t6: t("Send a question", "发送问题"),
+    t7: t("Find the reply", "找到回复"),
+  };
+
+  return [
+    {
+      bare: true,
+      title: "PawNeighbor",
+      time: "0:20",
+      notes: t(
+        "Hi, I’m Viggo. PawNeighbor helps busy pet owners in Ottawa find trusted care close to home. I’ll walk through how research, testing and feedback shaped it.",
+        "大家好，我是 Viggo。PawNeighbor 帮助渥太华的忙碌宠物主人在附近找到可信赖的照护。我会讲研究、测试和反馈是怎么一步步塑造这个产品的。",
+      ),
+      body: (
+        <div className="flex h-full items-center justify-between gap-[4%] rounded-[1.2em] bg-primary p-[6%] text-white">
+          <div>
+            <LogoMark size={96} inverted className="h-auto w-[5em]" />
+            <h1 className="mt-[0.6em] text-[3.4em] leading-none">
+              <Wordmark tone="light" />
+            </h1>
+            <p className="mt-[0.5em] text-[1.4em] text-white/90">{t("Trusted care, close to home.", "放心的照护，就在家附近。")}</p>
+            <p className="mt-[2em] text-[0.95em] text-white/85">
+              Viggo (Wei Zhang) · MAD9034 {t("User Experience Design", "用户体验设计")} · Algonquin College
+            </p>
+          </div>
+          <div className="flex shrink-0 -space-x-[1em]">
+            <PetAvatar kind="cat" size={150} className="h-auto w-[8em] ring-[0.3em] ring-primary" />
+            <PetAvatar kind="small-dog" size={150} className="mt-[3em] h-auto w-[8em] ring-[0.3em] ring-primary" />
+          </div>
+        </div>
+      ),
+    },
+    {
+      kicker: t("1 · Research", "1 · 研究"),
+      title: t("Pet owners need trust before convenience", "宠物主人先要信任，再谈方便"),
+      time: "0:50",
+      notes: t(
+        "I interviewed three pet owners. All three put trust and safety first — they wanted evidence like reviews, verification and experience — and two asked for photo updates. Price mattered, but less.",
+        "我访谈了三位宠物主人。三个人都把信任和安全放在第一位，想看到评价、认证和经验这类证据；两位想要照片动态。价格重要，但没那么重要。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-3 gap-[3%]">
+          {[
+            ["Emily, 24", t("Cat · weekend trip", "养猫 · 周末出行"), t("“Reliability matters most. It’s even better if they have experience with cats.”", "“可靠最重要。如果有照顾猫的经验就更好了。”")],
+            ["Jason, 29", t("Golden retriever · overtime", "金毛 · 经常加班"), t("“I’d feel safer if there were identity verification, and I’d prefer to meet the person first.”", "“如果有身份认证我会更放心，我也希望先见见对方。”")],
+            ["Sarah, 32", t("Cat + small dog · gives a key", "猫 + 小狗 · 要交钥匙"), t("“I want photos or a short update after each visit.”", "“希望每次上门后能收到照片或简短的更新。”")],
+          ].map(([who, ctx, q]) => (
+            <figure key={who} className="flex flex-col rounded-[1em] bg-bg p-[1.2em]">
+              <figcaption>
+                <p className="text-[1.2em] font-bold">{who}</p>
+                <p className="text-[0.85em] text-muted">{ctx}</p>
+              </figcaption>
+              <blockquote className="mt-auto border-l-[0.25em] border-primary pl-[0.8em] text-[1.05em] italic">{q}</blockquote>
+            </figure>
+          ))}
+          <p className="col-span-3 self-end rounded-[0.8em] bg-secondary px-[1em] py-[0.7em] text-[1em] font-semibold text-primary-pressed">
+            {t("Themes: trust & safety (3/3) · evidence: reviews, verification, experience (3/3) · photo updates · clear instructions", "主题：信任与安全（3/3）· 证据：评价、认证、经验（3/3）· 照片动态 · 清晰的照护说明")}
+          </p>
+        </div>
+      ),
+    },
+    {
+      kicker: t("2 · Persona & scenario", "2 · 用户画像与场景"),
+      title: t("Maya has to work late — tonight", "Maya 今晚临时要加班"),
+      time: "0:40",
+      notes: t(
+        "Our primary persona is Maya, 30, a hybrid office worker with a cat and a small dog. The key scenario: she learns at work she must stay late and needs someone trustworthy to visit tonight.",
+        "主要用户画像是 Maya，30 岁，混合办公，养了一只猫和一只小狗。核心场景：她在公司得知要加班，需要今晚找一个可信的人上门照顾。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-[1fr_1.3fr] gap-[4%]">
+          <div className="flex flex-col items-start rounded-[1em] bg-bg p-[1.4em]">
+            <span className="flex size-[3.4em] items-center justify-center rounded-full bg-secondary font-heading text-[1.4em] font-extrabold text-primary-pressed">MC</span>
+            <p className="mt-[0.6em] text-[1.4em] font-extrabold">Maya Chen, 30</p>
+            <p className="text-[0.95em] text-muted">{t("Office professional · Ottawa · Milo (cat) + Coco (small dog)", "上班族 · 渥太华 · Milo（猫）+ Coco（小狗）")}</p>
+            <p className="mt-auto text-[1.05em] italic">
+              {t("“I need someone I can trust with my pets and my home, especially when plans change at the last minute.”", "“我需要一个能放心托付宠物和家门钥匙的人，尤其是计划临时有变的时候。”")}
+            </p>
+          </div>
+          <ol className="flex flex-col justify-center gap-[0.8em] text-[1.15em]">
+            {[
+              t("Find a trusted sitter nearby, available tonight", "找到附近、今晚有空、可信的保姆"),
+              t("Compare reviews, verification and price", "比较评价、认证和价格"),
+              t("Book and share care instructions", "预约并告诉保姆照护说明"),
+              t("Get a photo update after the visit", "上门后收到照片动态"),
+            ].map((x, n) => (
+              <li key={x} className="flex items-center gap-[0.7em]">
+                <span className="flex size-[1.8em] shrink-0 items-center justify-center rounded-full bg-primary text-[0.8em] font-bold text-white">{n + 1}</span>
+                {x}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ),
+    },
+    {
+      kicker: t("3 · Low-fidelity prototype", "3 · 低保真原型"),
+      title: t("Paper prototype: the whole flow in 6 screens", "纸面原型：6 屏走完整个流程"),
+      time: "0:40",
+      notes: t(
+        "In Assignment 5 I sketched the full flow on paper and tested it with classmates. Rachel, Jack and Elv gave three key pieces of feedback that I’ll come back to.",
+        "第 5 次作业我在纸上画出了完整流程，并请同学测试。Rachel、Jack 和 Elv 给了三条关键反馈，后面会讲到怎么改的。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-6 gap-[1.5%]">
+          {["a5-1-home", "a5-2-results", "a5-3-profile", "a5-4-booking", "a5-5-confirmed", "a5-6-update"].map((f, n) => (
+            <figure key={f} className="flex flex-col overflow-hidden rounded-[0.8em] bg-[#f4f2ee]">
+              <img src={asset(`process/a5/${f}.jpg`)} alt={t(`Assignment 5 sketch ${n + 1}`, `第 5 次作业草图 ${n + 1}`)} className="min-h-0 flex-1 object-contain" />
+              <figcaption className="bg-surface px-[0.5em] py-[0.4em] text-[0.75em] font-semibold">
+                {[t("Home", "首页"), t("Results", "结果"), t("Profile", "资料"), t("Booking", "预约"), t("Confirmed", "已确认"), t("Care update", "照护动态")][n]}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ),
+    },
+    {
+      kicker: t("4 · Changes from feedback", "4 · 根据反馈做的改动"),
+      title: t("Three fixes from classmate feedback", "根据同学反馈做的三处改动"),
+      time: "1:10",
+      notes: t(
+        "Rachel couldn’t easily find Book — now it’s a sticky button with the price. Jack wasn’t sure what the total included — now the price is itemised before confirming. Elv didn’t know updates were automatic — now it’s stated on the profile, booking form and progress tracker.",
+        "Rachel 不容易找到预约按钮——现在它固定在底部并显示价格。Jack 不清楚总价包含什么——现在确认前会列出明细。Elv 不知道照片动态是自动发送的——现在资料页、预约表单和进度条上都写明了。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-3 gap-[3%]">
+          {[
+            ["Rachel", t("Book button hard to find", "预约按钮不好找"), t("Sticky “Book · $28” button", "固定在底部的“预约 · $28”按钮"), "a5-3-profile.jpg", "booking-button.png"],
+            ["Jack", t("Total & fees unclear", "总价和费用不清楚"), t("$28 + $3 fee = $31 CAD, shown before booking", "$28 + $3 服务费 = $31 加元，预约前显示"), "a5-4-booking.jpg", "price-breakdown.png"],
+            ["Elv", t("Photo updates not obvious", "照片动态不明显"), t("“Photo update included” throughout the flow", "整个流程都写明“含照片动态”"), "a5-6-update.jpg", "photo-update.png"],
+          ].map(([who, before, after, b, a]) => (
+            <div key={who} className="flex min-h-0 flex-col rounded-[1em] bg-bg p-[0.9em]">
+              <p className="text-[0.85em] text-muted">
+                <span className="font-bold text-ink">{who}:</span> {before}
+              </p>
+              <div className="my-[0.6em] grid min-h-0 flex-1 grid-cols-2 gap-[0.5em]">
+                <img src={asset(`process/a5/${b}`)} alt={t(`Before: ${before}`, `改动前：${before}`)} className="h-full w-full rounded-[0.5em] bg-[#f4f2ee] object-contain" />
+                <img src={asset(`process/after/${a}`)} alt={t(`After: ${after}`, `改动后：${after}`)} className="h-full w-full rounded-[0.5em] object-contain" />
+              </div>
+              <p className="flex items-start gap-[0.4em] text-[0.9em] font-semibold text-primary-pressed">
+                <Check className="mt-[0.15em] size-[1em] shrink-0" aria-hidden /> {after}
+              </p>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      kicker: t("5 · High-fidelity design", "5 · 高保真设计"),
+      title: t("Calm, trustworthy, and simple", "安静、可信、简单"),
+      time: "0:50",
+      notes: t(
+        "I explored four visual directions and chose Mint Calm: a soft teal, rounded type and a simple paw logo, because trust and calm came up again and again. Every control is custom and accessible — contrast checked against WCAG AA.",
+        "我探索了四个视觉方向，最后选了“薄荷清新”：柔和的青绿色、圆润的字体和简洁的爪印 logo，因为“信任”和“安心”在研究里反复出现。所有控件都是自己做的，并按 WCAG AA 检查了对比度。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-[1fr_1fr] gap-[4%]">
+          <div className="flex flex-col gap-[1em]">
+            <div className="flex items-center gap-[1em] rounded-[1em] bg-bg p-[1.2em]">
+              <LogoMark size={80} className="h-auto w-[4em]" />
+              <div>
+                <Wordmark className="text-[1.8em]" />
+                <p className="text-[0.85em] text-muted">{t("Rounded paw · Nunito + Inter", "圆润爪印 · Nunito + Inter")}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-5 gap-[0.5em]">
+              {["#0E7C6B", "#D7F3EC", "#F6F8F5", "#16201D", "#F59E0B"].map((c) => (
+                <div key={c} className="text-center">
+                  <div className="aspect-square rounded-[0.6em] ring-1 ring-ink/10" style={{ background: c }} />
+                  <p className="mt-[0.3em] font-mono text-[0.65em] text-muted">{c}</p>
+                </div>
+              ))}
+            </div>
+            <ul className="space-y-[0.4em] text-[0.95em]">
+              {[
+                t("White on primary: 5.1:1 contrast (WCAG AA)", "主色上的白字对比度 5.1:1（WCAG AA）"),
+                t("Custom dropdowns, day picker, slider — keyboard accessible", "自定义下拉、日期选择、滑块——支持键盘操作"),
+                t("Status always shown with icon + text, not colour alone", "状态始终用图标 + 文字表示，不只靠颜色"),
+              ].map((x) => (
+                <li key={x} className="flex items-start gap-[0.5em]">
+                  <BadgeCheck className="mt-[0.15em] size-[1.1em] shrink-0 text-primary" aria-hidden /> {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex min-h-0 items-center justify-center rounded-[1em] bg-[#E9EEEB] p-[0.8em]">
+            <img src={asset("process/after/booking-button.png")} alt={t("Sitter profile in the final design", "最终设计中的保姆资料页")} className="h-full rounded-[0.8em] object-contain shadow-card" />
+          </div>
+        </div>
+      ),
+    },
+    {
+      kicker: t("6 · Simplifying", "6 · 做减法"),
+      title: t("Less on screen, one question at a time", "屏幕上更少，一次只问一个问题"),
+      time: "0:50",
+      notes: t(
+        "The first high-fidelity home had too many controls. I replaced it with one action — Find a sitter — and a guided search that asks one question per screen. I also removed features nobody needed for the task: the sitter-side app, the big filter panel, favourites and notifications.",
+        "第一版高保真首页控件太多。我把它换成一个主操作“找保姆”，加上一个每屏只问一个问题的分步搜索。同时删掉了任务用不到的功能：保姆端、复杂的筛选面板、收藏和通知。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-2 gap-[4%]">
+          <div className="rounded-[1em] bg-bg p-[1.3em]">
+            <p className="text-[1.1em] font-bold">{t("Guided search", "分步搜索")}</p>
+            <ol className="mt-[0.8em] space-y-[0.7em] text-[1.05em]">
+              {[t("What do you need?", "需要什么服务？"), t("When do you need it?", "什么时候需要？"), t("Who is it for?", "给哪只宠物？")].map((q, n) => (
+                <li key={q} className="flex items-center gap-[0.7em] rounded-[0.7em] bg-surface px-[0.9em] py-[0.6em] shadow-card">
+                  <span className="text-[0.8em] font-bold text-primary">{t(`Step ${n + 1}`, `第 ${n + 1} 步`)}</span>
+                  {q}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-[1em] flex items-center gap-[0.5em] text-[0.95em] text-primary-pressed">
+              <Sparkles className="size-[1.1em]" aria-hidden /> {t("Plus a one-tap “Need care tonight?” shortcut", "外加一键直达的“今晚需要照护？”入口")}
+            </p>
+          </div>
+          <div className="rounded-[1em] bg-bg p-[1.3em]">
+            <p className="text-[1.1em] font-bold">{t("Removed", "删掉的功能")}</p>
+            <ul className="mt-[0.8em] space-y-[0.5em] text-[1.05em] text-muted line-through decoration-error/60">
+              {[t("Sitter-side app (3 screens)", "保姆端（3 个页面）"), t("Big filter panel", "复杂的筛选面板"), t("Favourites & notifications", "收藏和通知"), t("Extra settings", "多余的设置")].map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="mt-[1em] text-[0.95em]">{t("Trade-off: a few more taps, but each screen asks for one decision.", "取舍：多点几下，但每屏只需要做一个决定。")}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      kicker: t("7 · Usability testing", "7 · 可用性测试"),
+      title: t("5 participants · 2 scenarios · 7 tasks", "5 位参与者 · 2 个场景 · 7 个任务"),
+      time: "1:30",
+      notes: t(
+        "I tested with two classmates and three pet owners outside class, about 20 minutes each, think-aloud, then the SUS questionnaire. Walk through completion per task and the average SUS score, then name the main issues observed.",
+        "我测了两位同学和三位班外的宠物主人，每人约 20 分钟，出声思考，最后填 SUS 问卷。逐个讲每个任务的完成情况和 SUS 平均分，再说观察到的主要问题。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-[1fr_1.6fr] gap-[4%]">
+          <div className="flex flex-col gap-[0.8em]">
+            <Stat label={t("Participants tested", "已测试人数")} value={`${tests.tested} / 5`} />
+            <Stat label={t("Tasks completed without help", "无需帮助完成的任务")} value={tests.tasksDone ? `${pct(tests.tasksSuccess, tests.tasksDone)}%` : "—"} />
+            <Stat label={t("Average SUS score", "SUS 平均分")} value={tests.avgSus == null ? "—" : `${tests.avgSus}`} />
+          </div>
+          <div className="flex flex-col justify-center gap-[0.55em] rounded-[1em] bg-bg p-[1.2em]">
+            {tests.perTask.map((r) => (
+              <div key={r.id} className="grid grid-cols-[2.2em_1fr_9em_3.4em] items-center gap-[0.6em] text-[0.9em]">
+                <span className="font-bold">{r.id.toUpperCase()}</span>
+                <span className="truncate">{taskName[r.id]}</span>
+                <span className="h-[0.7em] overflow-hidden rounded-full bg-chip">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${pct(r.ok, r.n)}%` }} />
+                </span>
+                <span className="text-right font-mono">{r.n ? `${r.ok}/${r.n}` : "—"}</span>
+              </div>
+            ))}
+            {tests.tested === 0 && (
+              <p className="mt-[0.5em] text-[0.8em] text-muted">
+                {t("Results appear here automatically after sessions are recorded on the Testing page (same browser).", "在“测试”页记录测试后，结果会自动显示在这里（需同一浏览器）。")}
+              </p>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      kicker: t("8 · Validation with Maya’s goals", "8 · 对照 Maya 的目标验证"),
+      title: t("Does PawNeighbor meet Maya’s goals?", "PawNeighbor 满足 Maya 的目标了吗？"),
+      time: "1:00",
+      notes: t(
+        "Map each persona goal to what testers actually did. Mention what real pet owners said that classmates didn’t, and what I changed or would change next.",
+        "把每个画像目标对应到测试者的实际表现。提一下真实宠物主人说了哪些同学没提到的，以及我改了什么、下一步打算改什么。",
+      ),
+      body: (
+        <div className="grid h-full grid-cols-3 gap-[3%]">
+          {[
+            [<Search key="s" className="size-[1.4em]" aria-hidden />, t("Find trusted care fast", "快速找到可信的照护"), t("Guided search + tonight shortcut; verification and reviews on every card", "分步搜索 + 今晚快捷入口；每张卡片都有认证和评价"), "T1"],
+            [<MessageCircle key="m" className="size-[1.4em]" aria-hidden />, t("Communicate before booking", "预约前先沟通"), t("Message button beside Book; quick replies", "预约旁边就有消息按钮；回复快"), "T5–T7"],
+            [<Camera key="c" className="size-[1.4em]" aria-hidden />, t("Know the pets are OK", "确认宠物一切都好"), t("Automatic photo update with checklist and note", "自动照片动态，附清单和留言"), "T4"],
+          ].map(([icon, goal, how, task]) => (
+            <div key={String(goal)} className="flex flex-col rounded-[1em] bg-bg p-[1.2em]">
+              <span className="flex size-[2.6em] items-center justify-center rounded-full bg-secondary text-primary-pressed">{icon}</span>
+              <p className="mt-[0.7em] text-[1.15em] font-bold">{goal}</p>
+              <p className="mt-[0.3em] text-[0.95em] text-muted">{how}</p>
+              <p className="mt-auto text-[0.85em] font-semibold text-primary-pressed">
+                {t("Tested in", "对应任务")} {task}
+              </p>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      bare: true,
+      title: t("Thank you", "谢谢"),
+      time: "0:20",
+      notes: t("Thank the audience and open for questions. Offer to show the live prototype.", "致谢并开放提问，可以现场演示原型。"),
+      body: (
+        <div className="flex h-full flex-col items-center justify-center text-center">
+          <Avatar style={alex.avatar} size={120} className="h-auto w-[6em]" />
+          <h1 className="mt-[0.6em] font-heading text-[3em] font-extrabold">{t("Thank you!", "谢谢！")}</h1>
+          <p className="mt-[0.4em] text-[1.2em] text-muted">{t("Questions?", "有什么问题吗？")}</p>
+          <p className="mt-[1.5em] rounded-full bg-secondary px-[1.2em] py-[0.5em] font-mono text-[1em] text-primary-pressed">zhan0891.github.io/pawneighbor</p>
+        </div>
+      ),
+    },
+  ];
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-1 flex-col justify-center rounded-[1em] bg-bg px-[1.2em]">
+      <p className="text-[0.85em] text-muted">{label}</p>
+      <p className="mt-[0.2em] font-heading text-[2.2em] leading-[1.1] font-extrabold text-primary-pressed">{value}</p>
+    </div>
+  );
+}
