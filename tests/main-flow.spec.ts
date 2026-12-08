@@ -147,11 +147,23 @@ test("process page links open the right screens", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Booking requested!" })).toBeVisible();
 });
 
-test("testing documentation page loads", async ({ page }) => {
+test("testing page: record a session and score SUS", async ({ page }) => {
   await page.goto("testing");
   await expect(page.getByRole("heading", { name: "Usability testing", exact: true })).toBeVisible();
-  for (const h of ["1. Test plan", "2. Test script", "3. NDA", "4. Notes"])
+  for (const h of ["1. Usability test plan", "2. Interview script", "3. User testing form & SUS", "4. Results summary"])
     await expect(page.getByRole("heading", { name: h })).toBeVisible();
+  await page.getByRole("tab", { name: /Tester 3/ }).click();
+  await page.getByLabel("t1 time").fill("0:45");
+  await page.getByLabel("t1 behaviors").fill("Tapped Need care tonight");
+  await page.getByRole("radiogroup", { name: "t1 result" }).getByRole("radio", { name: "Success" }).click();
+  for (let i = 1; i <= 10; i++)
+    await page.getByRole("radiogroup", { name: new RegExp(`^SUS ${i}:`) }).getByRole("radio", { name: i % 2 ? "5" : "1" }).click();
+  await expect(page.getByText("100 / 100").first()).toBeVisible();
+  await page.reload();
+  await page.getByRole("tab", { name: /Tester 3/ }).click();
+  await expect(page.getByLabel("t1 behaviors")).toHaveValue("Tapped Need care tonight");
+  await expect(page.getByText("Participants tested")).toBeVisible();
+  await expect(page.getByText("1 / 5")).toBeVisible();
 });
 
 test("removed extras stay removed", async ({ page }) => {
