@@ -147,23 +147,18 @@ test("process page links open the right screens", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Booking requested!" })).toBeVisible();
 });
 
-test("testing page: record a session and score SUS", async ({ page }) => {
+test("testing page shows the recorded results read-only", async ({ page }) => {
   await page.goto("testing");
-  await expect(page.getByRole("heading", { name: "Usability testing", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Usability testing/ }).first()).toBeVisible();
   for (const h of ["1. Usability test plan", "2. Interview script", "3. User testing form & SUS", "4. Results summary"])
-    await expect(page.getByRole("heading", { name: h })).toBeVisible();
+    await expect(page.getByRole("heading", { name: new RegExp(h.replace(/[.&]/g, (c) => "\\" + c)) })).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Download results|Clear Tester|Sign NDA/ })).toHaveCount(0);
   await page.getByRole("tab", { name: /Tester 3/ }).click();
-  await page.getByLabel("t1 time").fill("0:45");
-  await page.getByLabel("t1 behaviors").fill("Tapped Need care tonight");
-  await page.getByRole("radiogroup", { name: "t1 result" }).getByRole("radio", { name: "Success" }).click();
-  for (let i = 1; i <= 10; i++)
-    await page.getByRole("radiogroup", { name: new RegExp(`^SUS ${i}:`) }).getByRole("radio", { name: i % 2 ? "5" : "1" }).click();
-  await expect(page.getByText("100 / 100").first()).toBeVisible();
-  await page.reload();
-  await page.getByRole("tab", { name: /Tester 3/ }).click();
-  await expect(page.getByLabel("t1 behaviors")).toHaveValue("Tapped Need care tonight");
-  await expect(page.getByText("Participants tested")).toBeVisible();
-  await expect(page.getByText("5 / 5")).toBeVisible();
+  await expect(page.getByText("Is this the time they arrive?")).toBeVisible();
+  await expect(page.getByText("67.5 / 100")).toBeVisible();
+  await expect(page.getByText("29 / 35 · 82.9%")).toBeVisible();
+  await expect(page.getByText("76.5 / 100")).toBeVisible();
 });
 
 test("removed extras stay removed", async ({ page }) => {
@@ -200,29 +195,4 @@ test("final presentation: keyboard navigation and sidebar link", async ({ page }
   await expect(page.getByRole("heading", { name: "Pet owners need trust before convenience" })).toBeVisible();
   await page.keyboard.press("End");
   await expect(page.getByText("11 / 11")).toBeVisible();
-});
-
-test("testing page: NDA can be signed on the laptop", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("testing");
-  await page.getByRole("tab", { name: /Tester 2/ }).click();
-  const sign = page.getByRole("button", { name: "Sign NDA" });
-  await expect(sign).toBeDisabled();
-  await page.getByLabel("Full name").fill("Test Person");
-  await page.getByRole("radio", { name: "25–34" }).click();
-  await page.getByText(/keep the prototype and its details confidential/).click();
-  await page.getByText(/used only for this course project and I can stop/).click();
-  const pad = page.getByRole("img", { name: /Signature pad/ });
-  const box = (await pad.boundingBox())!;
-  await page.mouse.move(box.x + 30, box.y + 80);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 120, box.y + 40, { steps: 8 });
-  await page.mouse.move(box.x + 220, box.y + 100, { steps: 8 });
-  await page.mouse.up();
-  await expect(page.getByText("Signed ✓")).toBeVisible();
-  await sign.click();
-  await expect(page.getByText("NDA signed")).toBeVisible();
-  await page.reload();
-  await page.getByRole("tab", { name: /Tester 2/ }).click();
-  await expect(page.getByText("NDA signed")).toBeVisible();
 });
