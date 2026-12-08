@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { BookOpen, ChevronRight, ClipboardList, Languages, MapPin, Palette, RotateCcw, ShieldCheck } from "lucide-react";
-import { LangSwitch, Screen } from "../components/layout";
+import { BookOpen, ChevronRight, ClipboardList, MapPin, Palette, RotateCcw, ShieldCheck } from "lucide-react";
+import { Screen } from "../components/layout";
 import { PetAvatar } from "../components/art";
 import { Button, Card, Modal, SectionTitle } from "../components/ui";
 import { OWNER } from "../lib/mock-data";
@@ -48,15 +48,6 @@ export default function Profile() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section aria-labelledby="lang-h">
-          <SectionTitle id="lang-h">Language / 语言</SectionTitle>
-          <Card className="flex min-h-14 items-center gap-3 px-4">
-            <Languages className="size-5 text-primary" aria-hidden />
-            <span className="flex-1 text-body font-semibold">{t("App language", "界面语言")}</span>
-            <LangSwitch />
-          </Card>
         </section>
 
         <section aria-labelledby="demo">

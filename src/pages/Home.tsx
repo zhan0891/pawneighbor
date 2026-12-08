@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Camera, ChevronRight, ClipboardCheck, Search, Sparkles, Zap } from "lucide-react";
-import { LangSwitch, Screen } from "../components/layout";
+import { Screen } from "../components/layout";
 import { useLang } from "../lib/i18n";
 import { LogoMark } from "../components/brand";
 import { ButtonLink } from "../components/ui";
@@ -35,7 +35,6 @@ export default function Home() {
               <h1 className="text-h3 leading-6 font-extrabold">{OWNER.name.split(" ")[0]}</h1>
             </div>
           </div>
-          <LangSwitch />
         </header>
       }
     >

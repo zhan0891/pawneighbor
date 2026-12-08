@@ -177,6 +177,7 @@ test("removed extras stay removed", async ({ page }) => {
 });
 
 test("language switch translates the app and is remembered", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("home");
   await page.getByRole("button", { name: "简体中文" }).first().click();
   await expect(page.getByRole("link", { name: "找保姆" }).first()).toBeVisible();
