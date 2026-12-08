@@ -109,7 +109,10 @@ const DECISIONS: { evidence: Bi; decision: Bi; where: { label: Bi; to: string };
     tradeoff: { en: "Sitters must spend a minute after each visit to send the update.", zh: "保姆每次上门后需要花一分钟发送动态。" },
   },
   {
-    evidence: { en: "Jason and the Maya scenario need same-day evening care.", zh: "Jason 和 Maya 的场景都需要当天晚上的照护。" },
+    evidence: {
+      en: "Jack’s feedback on the first high-fidelity version: Home felt too complicated and should guide the user step by step. Jason and the Maya scenario also need fast same-day care.",
+      zh: "Jack 对第一版高保真原型的反馈：首页太复杂，应该一步步引导用户。Jason 和 Maya 的场景也需要快速约到当天的照护。",
+    },
     decision: {
       en: "Home has one primary action, ‘Find a sitter’, which opens a guided search asking one question per screen (service → when → which pets) with a progress bar. A ‘Need care tonight?’ shortcut skips straight to tonight’s sitters using Maya’s defaults. Once a booking exists, Home shows it with the next step.",
       zh: "首页只有一个主要操作“找保姆”，它会打开分步搜索，每屏只问一个问题（服务 → 时间 → 哪些宠物），并带有进度条。“今晚需要照护？”快捷入口会用 Maya 的默认设置直接显示今晚可约的保姆。有预约后，首页会显示该预约和下一步。",
@@ -137,7 +140,7 @@ const DECISIONS: { evidence: Bi; decision: Bi; where: { label: Bi; to: string };
   },
 ];
 
-const FEEDBACK: { who: string; check: Bi; proposed: Bi; refinement: Bi }[] = [
+const FEEDBACK: { who: string; check: Bi; proposed: Bi; refinement: Bi; retest: Bi }[] = [
   {
     who: "Rachel",
     check: { en: "Booking button on the sitter profile should be easier to find.", zh: "保姆资料页上的预约按钮应该更容易找到。" },
@@ -146,6 +149,7 @@ const FEEDBACK: { who: string; check: Bi; proposed: Bi; refinement: Bi }[] = [
       en: "Book is a full-width sticky footer button (with price) that never scrolls away; Message sits beside it.",
       zh: "“预约”是固定在底部的通栏按钮（带价格），滚动时不会消失；“发消息”按钮在它旁边。",
     },
+    retest: { en: "Retested in A7 (Tester 1): booked without help — the sticky Book button was found straight away.", zh: "第 7 次作业复测（Tester 1）：无需帮助完成预约——一下就找到了固定在底部的预约按钮。" },
   },
   {
     who: "Jack",
@@ -155,6 +159,7 @@ const FEEDBACK: { who: string; check: Bi; proposed: Bi; refinement: Bi }[] = [
       en: "Itemised breakdown (visit + service fee = total CAD) plus the total pinned beside the Request button; the sitter sees their payout separately.",
       zh: "分项明细（上门费 + 服务费 = 总价，加元），总价固定在“请求预约”按钮旁；保姆收入单独显示。",
     },
+    retest: { en: "Retested in A7 (Tester 2): read the total in 14 s but asked “Is everything included?” → the total was made more prominent after testing.", zh: "第 7 次作业复测（Tester 2）：14 秒看到总价，但问了“全部都包含了吗？”→ 测试后把总价做得更醒目。" },
   },
   {
     who: "Elv",
@@ -164,6 +169,7 @@ const FEEDBACK: { who: string; check: Bi; proposed: Bi; refinement: Bi }[] = [
       en: "“Photo update included” appears on the profile, booking form and booking progress tracker, and the update screen explains when updates are sent.",
       zh: "保姆资料页、预约表单和预约进度条上都写着“包含照片动态”，动态页面也说明了何时发送。",
     },
+    retest: { en: "In A7/A8 testing only 2 of 5 found the update on their own → after testing, a care update card was added to Home, the booking and the chat.", zh: "第 7、8 次作业测试中 5 人只有 2 人自己找到照片动态 → 测试后在首页、预约详情和聊天里加了照护动态入口。" },
   },
 ];
 
@@ -384,7 +390,7 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="feedback" title={t("7. Assignment 5 feedback → before & after", "7. 第 5 次作业反馈 → 改进前后对比")}>
+      <Section id="feedback" title={t("7. Classmate feedback → before & after", "7. 同学反馈 → 改进前后对比")}>
         <p className="mb-4 max-w-3xl text-body text-muted">
           {t(
             "Feedback from classmates who reviewed the Assignment 5 paper prototype, and how this high-fidelity version responds. Feedback is summarised in our own words (no verbatim quotes).",
@@ -479,6 +485,33 @@ export default function Process() {
             )}
             tryIt={{ label: t("Open a care update", "打开一条照护动态"), to: "/bookings/PN-1987/update" }}
           />
+          <h3 className="mt-4 text-h4 font-extrabold">{t("Feedback on the first high-fidelity version (Assignment 6)", "对第一版高保真原型的反馈（第 6 次作业）")}</h3>
+          <BeforeAfter
+            n={4}
+            title={t("Find a sitter: one-page form → guided steps", "找保姆：一页表单 → 分步引导")}
+            who="Jack"
+            feedback={t("Home felt too complicated; it should be simpler and guide the user step by step.", "首页太复杂，应该更简单、一步步引导用户。")}
+            before="process/jack-feedback/before-home.png"
+            beforeAlt={t("First high-fidelity Home: service buttons, date and time dropdowns, quick filters and sitter list on one screen", "第一版高保真首页：服务按钮、日期和时间下拉、快捷筛选和保姆列表都在一屏")}
+            beforeNote={t(
+              "Service, date, time, quick filters and a sitter list were all on the first screen, before the user had decided anything.",
+              "服务、日期、时间、快捷筛选和保姆列表都挤在第一屏，用户还没做任何决定就要面对全部选项。",
+            )}
+            after="process/jack-feedback/after-step1.png"
+            afterAlt={t("Guided search step 1 of 3: What do you need?", "分步搜索第 1/3 步：需要什么服务？")}
+            changes={t(
+              [
+                "Home keeps one main action: “Find a sitter”.",
+                "Guided search asks one question per screen — service → when → which pets — with a progress bar.",
+                "A “Need care tonight?” shortcut keeps the urgent path to one tap.",
+                "Retested: T1 “find a sitter for tonight” 5/5 without help (A7/A8).",
+              ],
+              ["首页只保留一个主要操作：“找保姆”。", "分步搜索每屏只问一个问题——服务 → 时间 → 宠物——并带进度条。", "“今晚需要照护？”快捷入口让紧急情况仍然一步直达。", "复测：T1“找到今晚的保姆”5/5 无需帮助（第 7、8 次作业）。"],
+            )}
+            tryIt={{ label: t("Try the guided search", "试试分步搜索"), to: "/find" }}
+            beforeLabel={t("Before · first high-fidelity version", "改进前 · 第一版高保真")}
+            afterLabel={t("After · revised after Jack’s feedback", "改进后 · 根据 Jack 反馈修改")}
+          />
         </div>
       </Section>
 
@@ -516,14 +549,27 @@ export default function Process() {
                   <td className="px-3 py-3 text-muted">{t("Not recorded", "未记录")}</td>
                   <td className="px-3 py-3">{pick(f.proposed)}</td>
                   <td className="px-3 py-3">{pick(f.refinement)}</td>
-                  <td className="px-3 py-3 text-muted">{t("Not yet retested", "尚未复测")}</td>
+                  <td className="px-3 py-3">{pick(f.retest)}</td>
                 </tr>
               ))}
+              <tr className="border-t border-line align-top">
+                <th scope="row" className="px-3 py-3 font-bold">
+                  Jack
+                </th>
+                <td className="px-3 py-3">{t("First high-fidelity prototype (A6) review", "第一版高保真原型（第 6 次作业）评审")}</td>
+                <td className="px-3 py-3 text-muted">{t("Not recorded", "未记录")}</td>
+                <td className="px-3 py-3 text-muted">{t("Not recorded", "未记录")}</td>
+                <td className="px-3 py-3">{t("Home felt too complicated; it should be simpler and guide the user step by step.", "首页太复杂，应该更简单、一步步引导用户。")}</td>
+                <td className="px-3 py-3 text-muted">{t("Not recorded", "未记录")}</td>
+                <td className="px-3 py-3">{t("Break the search into steps.", "把搜索拆成几步。")}</td>
+                <td className="px-3 py-3">{t("Guided search: one question per screen (service → when → pets) with a progress bar; Home keeps one “Find a sitter” button.", "分步搜索：每屏一个问题（服务 → 时间 → 宠物），带进度条；首页只保留一个“找保姆”按钮。")}</td>
+                <td className="px-3 py-3">{t("Retested in A7/A8: T1 “find a sitter for tonight” 5/5 without help.", "第 7、8 次作业复测：T1“找到今晚的保姆”5/5 无需帮助。")}</td>
+              </tr>
             </tbody>
           </table>
         </div>
         <p className="mt-3 text-caption text-muted">
-          {t("Feedback summarised from Assignment 5; names used as given in the course project.", "反馈概述自第 5 次作业；姓名沿用课程项目中的写法。")}
+          {t("Feedback summarised from Assignments 5 and 6; names used as given in the course project. Retest results come from the A7/A8 usability tests (section 9).", "反馈概述自第 5、6 次作业；姓名沿用课程项目中的写法。复测结果来自第 7、8 次作业的可用性测试（第 9 部分）。")}
         </p>
       </Section>
 

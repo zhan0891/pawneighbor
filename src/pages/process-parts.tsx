@@ -273,6 +273,8 @@ export function BeforeAfter({
   afterAlt,
   changes,
   tryIt,
+  beforeLabel,
+  afterLabel,
 }: {
   n: number;
   title: string;
@@ -285,6 +287,8 @@ export function BeforeAfter({
   afterAlt: string;
   changes: string[];
   tryIt: { label: string; to: string };
+  beforeLabel?: string;
+  afterLabel?: string;
 }) {
   const { t } = useLang();
   return (
@@ -302,7 +306,7 @@ export function BeforeAfter({
       </header>
       <div className="mt-5 grid items-start gap-5 md:grid-cols-[1fr_auto_1fr]">
         <figure>
-          <p className="mb-2 inline-flex rounded-full bg-chip px-3 py-1 text-caption font-bold text-muted uppercase">{t("Before · Assignment 5", "改进前 · 第 5 次作业")}</p>
+          <p className="mb-2 inline-flex rounded-full bg-chip px-3 py-1 text-caption font-bold text-muted uppercase">{beforeLabel ?? t("Before · Assignment 5", "改进前 · 第 5 次作业")}</p>
           <div className="flex h-[540px] items-center justify-center overflow-hidden rounded-[18px] bg-[#f4f2ee] ring-1 ring-line">
             <img src={asset(before)} alt={beforeAlt} loading="lazy" className="h-full w-full object-contain" />
           </div>
@@ -314,7 +318,7 @@ export function BeforeAfter({
           </span>
         </div>
         <figure>
-          <p className="mb-2 inline-flex rounded-full bg-secondary px-3 py-1 text-caption font-bold text-primary-pressed uppercase">{t("After · Assignment 6", "改进后 · 第 6 次作业")}</p>
+          <p className="mb-2 inline-flex rounded-full bg-secondary px-3 py-1 text-caption font-bold text-primary-pressed uppercase">{afterLabel ?? t("After · Assignment 6", "改进后 · 第 6 次作业")}</p>
           <div className="flex h-[540px] items-center justify-center overflow-hidden rounded-[18px] bg-[#E9EEEB] ring-1 ring-line">
             <img src={asset(after)} alt={afterAlt} loading="lazy" className="h-full w-auto rounded-[14px] object-contain shadow-card" />
           </div>

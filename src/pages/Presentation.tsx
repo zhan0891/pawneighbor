@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, BadgeCheck, Camera, Check, Maximize, MessageCircle, NotebookPen, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Camera, Check, Maximize, MessageCircle, NotebookPen, Search } from "lucide-react";
 import { LogoMark, Wordmark } from "../components/brand";
 import { Avatar, PetAvatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
@@ -385,37 +385,51 @@ function useSlides(tests: TestSummary): Slide[] {
       ),
     },
     {
-      kicker: t("6 · Simplifying", "6 · 做减法"),
-      title: t("Less on screen, one question at a time", "屏幕上更少，一次只问一个问题"),
+      kicker: t("6 · Feedback on the first high-fidelity version", "6 · 对第一版高保真原型的反馈"),
+      title: t("Jack: one question at a time", "Jack：一次只问一个问题"),
       time: "0:50",
       notes: t(
-        "The first high-fidelity home had too many controls. I replaced it with one action — Find a sitter — and a guided search that asks one question per screen. I also removed features nobody needed for the task: the sitter-side app, the big filter panel, favourites and notifications.",
-        "第一版高保真首页控件太多。我把它换成一个主操作“找保姆”，加上一个每屏只问一个问题的分步搜索。同时删掉了任务用不到的功能：保姆端、复杂的筛选面板、收藏和通知。",
+        "My first high-fidelity Home put service, date, time, quick filters and a sitter list on one screen. Jack said Home felt too complicated and should guide him step by step, so I rebuilt it as a guided search that asks one question per screen, kept a one-tap ‘Need care tonight?’ shortcut, and removed features nobody needed for the task — the sitter-side app, the big filter panel, favourites and notifications. In testing, everyone found a sitter for tonight without help.",
+        "第一版高保真首页把服务、日期、时间、快捷筛选和保姆列表都放在一屏。Jack 反馈首页太复杂，希望更简单、一步步引导，所以我改成了分步搜索，每屏只问一个问题，同时保留一键直达的“今晚需要照护？”入口，并删掉了任务用不到的功能——保姆端、复杂的筛选面板、收藏和通知。测试中所有人都无需帮助就找到了今晚的保姆。",
       ),
       body: (
-        <div className="grid h-full grid-cols-2 gap-[4%]">
-          <div className="rounded-[1em] bg-bg p-[1.3em]">
-            <p className="text-[1.1em] font-bold">{t("Guided search", "分步搜索")}</p>
-            <ol className="mt-[0.8em] space-y-[0.7em] text-[1.05em]">
-              {[t("What do you need?", "需要什么服务？"), t("When do you need it?", "什么时候需要？"), t("Who is it for?", "给哪只宠物？")].map((q, n) => (
-                <li key={q} className="flex items-center gap-[0.7em] rounded-[0.7em] bg-surface px-[0.9em] py-[0.6em] shadow-card">
-                  <span className="text-[0.8em] font-bold text-primary">{t(`Step ${n + 1}`, `第 ${n + 1} 步`)}</span>
-                  {q}
+        <div className="grid h-full grid-cols-[1.5fr_1fr] gap-[3%]">
+          <div className="grid min-h-0 grid-cols-2 gap-[0.8em] rounded-[1em] bg-bg p-[0.9em]">
+            {[
+              ["before-home.png", t("Before: one-page form", "改动前：一页表单"), false],
+              ["after-step1.png", t("After: guided step 1 of 3", "改动后：分步引导第 1/3 步"), true],
+            ].map(([f, cap, after]) => (
+              <figure key={String(f)} className="flex min-h-0 flex-col">
+                <figcaption className={cx("mb-[0.3em] text-[0.75em] font-bold uppercase", after ? "text-primary" : "text-muted")}>{cap}</figcaption>
+                <img
+                  src={asset(`process/jack-feedback/${f}`)}
+                  alt={String(cap)}
+                  className={cx("min-h-0 flex-1 rounded-[0.6em] object-contain object-top", after && "ring-2 ring-primary")}
+                />
+              </figure>
+            ))}
+          </div>
+          <div className="flex flex-col gap-[0.8em]">
+            <div className="rounded-[1em] bg-secondary p-[1em] text-primary-pressed">
+              <p className="text-[0.8em] font-bold uppercase">{t("Feedback from Jack", "Jack 的反馈")}</p>
+              <p className="mt-[0.3em] text-[1.05em] font-semibold">{t("Home felt too complicated — make it simpler and guide me step by step.", "首页太复杂了，希望更简单、一步步引导。")}</p>
+              <p className="mt-[0.2em] text-[0.7em] opacity-80">{t("(summarised, not a verbatim quote)", "（概述，非原话）")}</p>
+            </div>
+            <ul className="space-y-[0.5em] text-[0.92em]">
+              {[
+                t("One main action on Home: “Find a sitter”", "首页只有一个主要操作：“找保姆”"),
+                t("Guided search: service → when → pets, with progress", "分步搜索：服务 → 时间 → 宠物，带进度"),
+                t("“Need care tonight?” stays one tap", "“今晚需要照护？”仍然一步直达"),
+                t("Removed: sitter-side app, filter panel, favourites, notifications", "删掉：保姆端、筛选面板、收藏、通知"),
+              ].map((x) => (
+                <li key={x} className="flex items-start gap-[0.5em]">
+                  <Check className="mt-[0.2em] size-[1em] shrink-0 text-primary" aria-hidden /> {x}
                 </li>
               ))}
-            </ol>
-            <p className="mt-[1em] flex items-center gap-[0.5em] text-[0.95em] text-primary-pressed">
-              <Sparkles className="size-[1.1em]" aria-hidden /> {t("Plus a one-tap “Need care tonight?” shortcut", "外加一键直达的“今晚需要照护？”入口")}
-            </p>
-          </div>
-          <div className="rounded-[1em] bg-bg p-[1.3em]">
-            <p className="text-[1.1em] font-bold">{t("Removed", "删掉的功能")}</p>
-            <ul className="mt-[0.8em] space-y-[0.5em] text-[1.05em] text-muted line-through decoration-error/60">
-              {[t("Sitter-side app (3 screens)", "保姆端（3 个页面）"), t("Big filter panel", "复杂的筛选面板"), t("Favourites & notifications", "收藏和通知"), t("Extra settings", "多余的设置")].map((x) => (
-                <li key={x}>{x}</li>
-              ))}
             </ul>
-            <p className="mt-[1em] text-[0.95em]">{t("Trade-off: a few more taps, but each screen asks for one decision.", "取舍：多点几下，但每屏只需要做一个决定。")}</p>
+            <p className="mt-auto rounded-[0.8em] bg-success-soft px-[1em] py-[0.6em] text-[0.95em] font-bold text-success">
+              {t("Result: T1 “find a sitter for tonight” 5/5 without help", "结果：T1“找到今晚的保姆”5/5 无需帮助")}
+            </p>
           </div>
         </div>
       ),
