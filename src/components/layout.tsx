@@ -70,28 +70,32 @@ function SiteNavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function SidebarFooter() {
+  return (
+    <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
+      <span className="text-caption font-semibold text-muted">{tr("Language", "语言")}</span>
+      <LangSwitch />
+    </div>
+  );
+}
+
+/** Prototype-only: restore the demo to its starting state before the next tester. */
+function ResetDemoButton() {
   const { reset, toast, state } = useStore();
   const nav = useNavigate();
   const added = state.bookings.filter((b) => !b.seeded).length;
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-caption font-semibold text-muted">{tr("Language", "语言")}</span>
-        <LangSwitch />
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          reset();
-          nav("/home");
-          toast(tr("Demo data reset", "演示数据已重置"));
-        }}
-        className="flex min-h-10 items-center gap-2.5 rounded-[12px] px-3 text-label font-medium text-ink hover:bg-chip"
-      >
-        <RotateCcw className="size-4 text-muted" aria-hidden /> {tr("Reset demo data", "重置演示数据")}
-        {added > 0 && <span className="ml-auto text-caption text-muted">{tr(`${added} new`, `新增 ${added}`)}</span>}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => {
+        reset();
+        nav("/home");
+        toast(tr("Prototype reset — ready for the next tester", "原型已重置，可以开始下一位测试"));
+      }}
+      className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 text-label font-semibold text-ink hover:border-primary/50 hover:bg-secondary/40"
+    >
+      <RotateCcw className="size-4 text-primary" aria-hidden /> {tr("Reset for next tester", "重置，换下一位测试者")}
+      {added > 0 && <span className="text-caption font-normal text-muted">({tr(`${added} new booking${added > 1 ? "s" : ""}`, `${added} 个新预约`)})</span>}
+    </button>
   );
 }
 
@@ -120,6 +124,7 @@ function SiteSidebar({ showTask }: { showTask?: boolean }) {
           <p className="mt-2 text-caption text-muted">
             {tr("Demo clock", "演示时钟")}: {formatInstantTime(now())} · {tr("Ottawa", "渥太华")}
           </p>
+          <ResetDemoButton />
         </div>
       )}
       <div className="mt-auto">
