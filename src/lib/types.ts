@@ -44,6 +44,8 @@ export interface Review {
 }
 
 export interface AvatarStyle {
+  /** Optional photo (path under public/); falls back to the illustration. */
+  photo?: string;
   skin: string;
   hair: string;
   hairStyle: "short" | "long" | "bun" | "curly" | "buzz";

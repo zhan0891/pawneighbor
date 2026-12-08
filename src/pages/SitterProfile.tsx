@@ -46,7 +46,7 @@ export default function SitterProfile() {
       <div className="flex flex-col gap-6 px-5 pt-5 pb-8">
         {/* Hero */}
         <section className="flex flex-col items-center text-center">
-          <Avatar style={p.avatar} size={104} label={t(`Illustrated portrait of ${p.name}`, `${p.name} 的插画头像`)} />
+          <Avatar style={p.avatar} size={104} label={t(`Portrait of ${p.name}`, `${p.name} 的头像`)} />
           <h2 className="mt-3 text-h2 font-extrabold">{p.name}</h2>
           <p className="mt-0.5 flex items-center gap-1 text-label text-muted">
             <MapPin className="size-4" aria-hidden /> {p.neighbourhood} · {t(`${p.distanceKm} km away`, `距离 ${p.distanceKm} 公里`)}

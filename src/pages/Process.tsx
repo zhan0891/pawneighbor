@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { DocPage } from "../components/layout";
 import { BeforeAfter, ConfirmationLink, IADiagram, QuickLinks, Wireframes } from "./process-parts";
-import { Avatar } from "../components/art";
+import { Avatar, MayaPhoto } from "../components/art";
 import { providerById } from "../lib/mock-data";
 import { cx } from "../components/ui";
 import { useLang } from "../lib/i18n";
@@ -244,7 +244,7 @@ export default function Process() {
           <PersonaCard
             badge={t("Primary persona", "主要人物画像")}
             name={t("Maya Chen, 30", "Maya Chen，30 岁")}
-            avatar={<span className="flex size-14 items-center justify-center rounded-full bg-secondary font-heading text-h4 font-extrabold text-primary-pressed">MC</span>}
+            avatar={<MayaPhoto className="size-14" alt={t("Persona photo of Maya Chen", "用户画像 Maya Chen 的照片")} />}
             role={t("Office professional (hybrid), Ottawa · cat Milo + small dog Coco", "办公室职员（混合办公），渥太华 · 猫 Milo + 小型犬 Coco")}
             quote={t(
               "I need someone I can trust with my pets and my home, especially when plans change at the last minute.",
@@ -643,14 +643,14 @@ export default function Process() {
         <ul className="list-disc space-y-1.5 pl-5 text-body">
           {t(
             [
-              "All sitters, reviews, ratings, prices (CAD, illustrative), verification badges and messages are fictional. Portraits and pet photos are original illustrations.",
+              "All sitters, reviews, ratings, prices (CAD, illustrative), verification badges and messages are fictional. Maya and Alex use stock persona photos; the other sitters and the pet photos are original illustrations.",
               "No backend, accounts, payments, real notifications or maps. Bookings and messages live in this browser’s localStorage (reset from Profile).",
               "Sitter replies are scripted and labelled “simulated”; acceptance and visit completion use labelled demo controls.",
               "The scenario always happens “today” with a demo clock starting at 4:20 PM Ottawa time, so the tonight task works whenever the prototype is opened.",
               "“PawNeighbor” is a working name and has not been trademark-cleared.",
             ],
             [
-              "所有保姆、评价、评分、价格（加元，仅作示意）、认证标识和消息都是虚构的。头像和宠物照片是原创插画。",
+              "所有保姆、评价、评分、价格（加元，仅作示意）、认证标识和消息都是虚构的。Maya 和 Alex 使用图库人物画像照片；其他保姆头像和宠物照片是原创插画。",
               "没有后端、账户、支付、真实通知或地图。预约和消息只保存在当前浏览器的 localStorage 中（可在个人资料页重置）。",
               "保姆的回复是预设的，并标注为“模拟”；接受预约和完成上门通过标明为演示的按钮完成。",
               "场景总是发生在“今天”，演示时钟从渥太华时间下午 4:20 开始，所以无论何时打开原型，“今晚”的任务都能完成。",

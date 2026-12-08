@@ -1,10 +1,23 @@
-// Original illustrated portraits and pet artwork (no third-party images), so every
+// Original illustrated portraits and pet artwork. Two persona photos (Maya, Alex) are stock images
+// supplied by the student; everyone else is an illustration, so every
 // face is clearly fictional demo content.
 import type { AvatarStyle, PetKind } from "../lib/types";
 import { tr } from "../lib/i18n";
 
 export function Avatar({ style, size = 56, label, className = "" }: { style: AvatarStyle; size?: number; label?: string; className?: string }) {
-  const { skin, hair, hairStyle, bg, shirt } = style;
+  const { skin, hair, hairStyle, bg, shirt, photo } = style;
+  if (photo)
+    return (
+      <img
+        src={`${import.meta.env.BASE_URL}${photo}`}
+        width={size}
+        height={size}
+        alt={label ?? ""}
+        aria-hidden={label ? undefined : true}
+        className={`shrink-0 rounded-full object-cover ${className}`}
+        style={{ width: size, height: size }}
+      />
+    );
   return (
     <svg
       width={size}
@@ -144,5 +157,17 @@ export function CarePhoto({ variant, className = "" }: { variant: "milo-coco" | 
       </g>
       <text x="300" y="30" fontSize="14" fill="#B45309" fontFamily="sans-serif">z z</text>
     </svg>
+  );
+}
+
+/** Persona photo for Maya Chen (cropped to face + cat). */
+export function MayaPhoto({ className = "", alt }: { className?: string; alt?: string }) {
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}people/maya.jpg`}
+      alt={alt ?? ""}
+      aria-hidden={alt ? undefined : true}
+      className={`shrink-0 rounded-full object-cover ${className}`}
+    />
   );
 }

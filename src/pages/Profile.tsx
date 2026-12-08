@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { BookOpen, ChevronRight, ClipboardList, MapPin, Palette, RotateCcw, ShieldCheck } from "lucide-react";
 import { Screen } from "../components/layout";
-import { PetAvatar } from "../components/art";
+import { MayaPhoto, PetAvatar } from "../components/art";
 import { Button, Card, Modal, SectionTitle } from "../components/ui";
 import { OWNER } from "../lib/mock-data";
 import { useStore } from "../lib/store";
@@ -19,9 +19,7 @@ export default function Profile() {
     <Screen title={t("Profile", "我的")} nav="owner">
       <div className="flex flex-col gap-6 px-5 pt-5 pb-10">
         <div className="flex items-center gap-4">
-          <span className="flex size-16 items-center justify-center rounded-full bg-secondary font-heading text-h3 font-extrabold text-primary-pressed" aria-hidden>
-            MC
-          </span>
+          <MayaPhoto className="size-16 ring-2 ring-secondary" />
           <div>
             <h2 className="text-h3 font-extrabold">{OWNER.name}</h2>
             <p className="flex items-center gap-1 text-label text-muted">

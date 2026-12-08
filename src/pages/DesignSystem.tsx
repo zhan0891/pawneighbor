@@ -430,10 +430,10 @@ export default function DesignSystem() {
             <p className="text-caption text-muted">{t("Native <dialog>: traps focus, closes with Esc or the backdrop, returns focus to the trigger.", "原生 <dialog>：锁定焦点，按 Esc 或点击背景关闭，关闭后焦点回到触发按钮。")}</p>
           </div>
           <div className="flex flex-col gap-3">
-            <p className="text-label font-medium">{t("Avatars (original illustrations — no real people)", "头像（原创插画——不是真人）")}</p>
+            <p className="text-label font-medium">{t("Avatars (persona photos for Maya and Alex; other sitters are original illustrations)", "头像（Maya 和 Alex 用人物画像照片，其他保姆为原创插画）")}</p>
             <div className="flex flex-wrap items-center gap-3">
               {PROVIDERS.map((p) => (
-                <Avatar key={p.id} style={p.avatar} size={48} label={t(`Illustrated portrait of ${p.name}`, `${p.name} 的插画头像`)} />
+                <Avatar key={p.id} style={p.avatar} size={48} label={t(`Portrait of ${p.name}`, `${p.name} 的头像`)} />
               ))}
               <PetAvatar kind="cat" size={48} />
               <PetAvatar kind="small-dog" size={48} />

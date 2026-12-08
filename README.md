@@ -73,7 +73,8 @@ Deployed with GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`). `
 
 - Fonts: [Nunito](https://fonts.google.com/specimen/Nunito) and [Inter](https://rsms.me/inter/) via Fontsource, SIL Open Font License 1.1.
 - Icons: [Lucide](https://lucide.dev), ISC License.
-- Logo, portraits and pet illustrations: original SVG artwork made for this prototype. No photographs of real people are used.
+- Logo, sitter portraits and pet illustrations: original SVG artwork made for this prototype.
+- Persona photos (Maya Chen, Alex Morgan): stock photos supplied by the student, cropped to face and pet. Source/licence: to be confirmed.
 
 ## Known limitations
 

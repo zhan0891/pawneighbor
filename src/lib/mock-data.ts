@@ -103,7 +103,7 @@ export const PROVIDERS: Provider[] = [
         text: "Great with both pets and quick to reply. Arrived about 10 minutes late once but messaged ahead.",
       },
     ],
-    avatar: { skin: "#E8B996", hair: "#3B2A20", hairStyle: "short", bg: "#CCFBF1", shirt: "#0F766E" },
+    avatar: { skin: "#E8B996", hair: "#3B2A20", hairStyle: "short", bg: "#CCFBF1", shirt: "#0F766E", photo: "people/alex.jpg" },
   },
   {
     id: "jordan",

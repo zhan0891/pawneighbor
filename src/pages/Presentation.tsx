@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BadgeCheck, Camera, Check, Maximize, MessageCircle, NotebookPen, Search } from "lucide-react";
 import { LogoMark, Wordmark } from "../components/brand";
-import { Avatar, PetAvatar } from "../components/art";
+import { Avatar, MayaPhoto, PetAvatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
 import { useLang } from "../lib/i18n";
 import { cx } from "../components/ui";
@@ -265,7 +265,7 @@ function useSlides(tests: TestSummary): Slide[] {
       body: (
         <div className="grid h-full grid-cols-[1fr_1.3fr] gap-[4%]">
           <div className="flex flex-col items-start rounded-[1em] bg-bg p-[1.4em]">
-            <span className="flex size-[3.4em] items-center justify-center rounded-full bg-secondary font-heading text-[1.4em] font-extrabold text-primary-pressed">MC</span>
+            <MayaPhoto className="size-[5em] ring-[0.2em] ring-secondary" alt={t("Persona photo of Maya Chen", "用户画像 Maya Chen 的照片")} />
             <p className="mt-[0.6em] text-[1.4em] font-extrabold">Maya Chen, 30</p>
             <p className="text-[0.95em] text-muted">{t("Office professional · Ottawa · Milo (cat) + Coco (small dog)", "上班族 · 渥太华 · Milo（猫）+ Coco（小狗）")}</p>
             <p className="mt-auto text-[1.05em] italic">
@@ -569,7 +569,7 @@ function useSlides(tests: TestSummary): Slide[] {
       notes: t("Thank the audience and open for questions. Offer to show the live prototype.", "致谢并开放提问，可以现场演示原型。"),
       body: (
         <div className="flex h-full flex-col items-center justify-center text-center">
-          <Avatar style={alex.avatar} size={120} className="h-auto w-[6em]" />
+          <Avatar style={alex.avatar} size={112} />
           <h1 className="mt-[0.6em] font-heading text-[3em] font-extrabold">{t("Thank you!", "谢谢！")}</h1>
           <p className="mt-[0.4em] text-[1.2em] text-muted">{t("Questions?", "有什么问题吗？")}</p>
           <p className="mt-[1.5em] rounded-full bg-secondary px-[1.2em] py-[0.5em] font-mono text-[1em] text-primary-pressed">zhan0891.github.io/pawneighbor</p>
