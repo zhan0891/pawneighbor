@@ -14,12 +14,9 @@ MAD9034 Major Project · Assignment 6 (Mid-Term: Prototype), Algonquin College.
 
 > You unexpectedly need to work late tonight. Find and book a trustworthy nearby pet sitter who is available this evening. Make sure the sitter knows how to care for your pets, then check the care update.
 
-Happy path: Splash → Home → **Find a sitter** → guided search (3 steps) → Results (filter/sort) → Sitter profile → **Book** → Booking details (time, pets, instructions, price breakdown) → Request sent → Booking detail → (Alex accepts via *Demo controls* or the provider view) → Care update.
+Happy path: Splash → Home → **Find a sitter** → guided search (3 steps) → Results (verified filter, sort) → Sitter profile → **Book** → Booking details (time, pets, instructions, price breakdown) → Request sent → Booking detail → (Alex accepts via *Demo controls*) → Care update.
 
 The scenario always takes place "today" with a demo clock that starts at 4:20 PM Ottawa time, so the "tonight" booking works whenever the prototype is opened.
-
-### Secondary demo (provider, Alex Morgan)
-Profile → **Switch to provider demo** → request detail (pets, instructions, payout vs. customer total) → Accept → Send care update → *See it as Maya*.
 
 ## Screens & routes
 
@@ -28,15 +25,14 @@ Profile → **Switch to provider demo** → request detail (pets, instructions, 
 | `/` | Splash + loading → Home |
 | `/home` | Simplified home: one “Find a sitter” action, a “Need care tonight?” shortcut, next step for an active booking, how-it-works guide |
 | `/find` | Guided search — one question per step (service → when → pets) with progress |
-| `/search` | Results + filters (service, date, time window, pet types, verified, max price, sort) — state lives in the URL so Back preserves it |
+| `/search` | Results with “Verified only” and sort; “Edit” returns to the guided search. State lives in the URL so Back preserves it |
 | `/sitters/:id` | Sitter profile (verification explainer, availability, services, reviews, sticky Book / Message) |
 | `/booking/new` | Booking details (validation, price breakdown, loading/double-submit guard) |
 | `/booking/confirmation` | Request sent |
-| `/bookings`, `/bookings/:id` | Upcoming / Past; status, progress, edit instructions, cancel modal, demo controls |
+| `/bookings`, `/bookings/:id` | Upcoming / Past; status, progress, cancel modal, demo controls |
 | `/bookings/:id/update` | Care update (photo, checklist, note, timestamp) |
 | `/messages`, `/messages/:id` | Conversations and chat with simulated replies |
-| `/profile` | Maya, My Pets, settings, role switch, reset demo data |
-| `/provider`, `/provider/requests/:id`, `/provider/requests/:id/update` | Provider dashboard, request detail, send update |
+| `/profile` | Maya, My Pets, links to docs, reset demo data |
 | `/testing` | Assignment 7 usability testing documentation: test plan, script, NDA, note-taking template (printable) |
 | `/design-system` | Visual style guide with live components and computed contrast ratios |
 | `/process` | Research → decisions trace, Assignment 5 feedback → changes, classmate test log, limitations |
@@ -75,7 +71,7 @@ Deployed with GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`). `
 
 - Prototype only: no real accounts, payments, notifications, maps or messaging; verification badges are demo content.
 - Sample "photos" are illustrations rather than photographs.
-- Acceptance and visit completion are simulated (labelled demo controls or the provider role switch).
+- Acceptance and visit completion are simulated with labelled demo controls. There is no sitter-side app.
 - Assignment 5 classmate feedback (Rachel, Jack, Elv) has been addressed; the changes have not yet been retested with this version.
 - Screen-reader testing (VoiceOver/TalkBack) has not been done; keyboard and focus behaviour were checked during development.
 - GitHub Pages serves deep links through `404.html`, so a direct link returns HTTP 404 status while still rendering the page correctly.

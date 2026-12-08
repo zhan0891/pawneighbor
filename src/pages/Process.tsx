@@ -53,15 +53,15 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
   },
   {
     evidence: "Sarah: clear instructions and home safety; Alex persona: incomplete pet info is a frustration.",
-    decision: "Care instructions are prefilled from pet profiles, editable, required (≥10 chars) and shown to the sitter before they accept. Home-access details are released only after acceptance.",
-    where: { label: "Provider request", to: "/provider" },
+    decision: "Care instructions are prefilled from pet profiles, editable and required (≥10 chars) before a booking can be requested. Home-access details are only shared after the sitter accepts.",
+    where: { label: "Booking details", to: "/booking/new?sitter=alex&service=drop-in&day=0" },
     tradeoff: "One more required field in the booking form.",
   },
   {
     evidence: "Emily and Sarah both asked for photo updates.",
     decision: "Every booking includes an automatic photo + checklist + note after the visit; this is stated on the profile, in the price box and on the update screen.",
     where: { label: "Care update", to: "/bookings/PN-1987/update" },
-    tradeoff: "Sitters must spend a minute after each visit; the provider flow prefills the checklist to keep it quick.",
+    tradeoff: "Sitters must spend a minute after each visit to send the update.",
   },
   {
     evidence: "Jason and the Maya scenario need same-day evening care.",
@@ -71,7 +71,7 @@ const DECISIONS: { evidence: string; decision: string; where: { label: string; t
   },
   {
     evidence: "Booking state must stay coherent for both roles (Alex persona: cancellations / no-shows).",
-    decision: "Bookings move pending → confirmed → completed (or cancelled). The owner sees ‘Awaiting sitter’ until Alex accepts — either in the provider view or with a labelled demo control.",
+    decision: "Bookings move pending → confirmed → completed (or cancelled). The owner sees ‘Awaiting sitter’ until the sitter accepts; in the prototype this is simulated with a labelled demo control.",
     where: { label: "Bookings", to: "/bookings" },
     tradeoff: "A request/accept step is slower than instant booking but sets honest expectations.",
   },
@@ -190,11 +190,11 @@ export default function Process() {
           </div>
           <div className="rounded-card border border-dashed border-line-strong/60 bg-bg p-5 md:col-span-2">
             <p className="flex items-center gap-2 text-caption font-semibold tracking-wide text-warning uppercase">
-              <FlaskConical className="size-4" aria-hidden /> Proposed extension — not previously researched
+              <FlaskConical className="size-4" aria-hidden /> Out of scope for this prototype
             </p>
             <p className="mt-2 text-body">
-              Secondary scenario derived from Alex’s persona: Alex receives a local same-day request, checks the schedule and pet instructions, accepts, and sends a care
-              update after the visit. Implemented as a role-switch demo (Profile → Switch to provider demo).
+              A sitter-side flow for Alex (accept a request, send the care update) was explored and then removed, to keep the prototype focused on the pet-owner
+              scenario that was tested. Alex’s needs still shaped the owner flow: required care instructions and clear booking status.
             </p>
           </div>
         </div>
@@ -240,8 +240,7 @@ export default function Process() {
           })}
         </ol>
         <p className="mt-3 text-label text-muted">
-          Highlighted = main feature flow (5 screens). Branches: pre-booking chat from the profile; post-booking Messages; provider mini-flow (Dashboard → Request →
-          Accept → Send update). “Confirmation” opens the confirmation for your open request, or creates a sample request with Alex. “Booking detail” and “Care update”
+          Highlighted = main feature flow (5 screens). Branches: pre-booking chat from the profile; post-booking Messages. “Confirmation” opens the confirmation for your open request, or creates a sample request with Alex. “Booking detail” and “Care update”
           open the seeded completed booking PN-1987.
         </p>
       </Section>
@@ -384,7 +383,7 @@ export default function Process() {
         <ul className="list-disc space-y-1.5 pl-5 text-body">
           <li>All sitters, reviews, ratings, prices (CAD, illustrative), verification badges and messages are fictional. Portraits and pet photos are original illustrations.</li>
           <li>No backend, accounts, payments, real notifications or maps. Bookings and messages live in this browser’s localStorage (reset from Profile).</li>
-          <li>Sitter replies are scripted and labelled “simulated”; acceptance and visit completion use labelled demo controls or the provider role switch.</li>
+          <li>Sitter replies are scripted and labelled “simulated”; acceptance and visit completion use labelled demo controls.</li>
           <li>The scenario always happens “today” with a demo clock starting at 4:20 PM Ottawa time, so the tonight task works whenever the prototype is opened.</li>
           <li>“PawNeighbor” is a working name and has not been trademark-cleared.</li>
         </ul>

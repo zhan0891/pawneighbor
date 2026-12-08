@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { Bell, Camera, ChevronRight, ClipboardCheck, Search, Sparkles, Zap } from "lucide-react";
+import { Camera, ChevronRight, ClipboardCheck, Search, Sparkles, Zap } from "lucide-react";
 import { Screen } from "../components/layout";
 import { LogoMark } from "../components/brand";
-import { ButtonLink, IconButton } from "../components/ui";
+import { ButtonLink } from "../components/ui";
 import { PetAvatar } from "../components/art";
 import { BookingCard } from "../components/cards";
 import { DEFAULT_FILTERS, filtersToParams, searchProviders } from "../lib/availability";
@@ -13,7 +13,7 @@ import type { Booking } from "../lib/types";
 
 /** Simple, guided home: one primary action, one shortcut, and what to do next. */
 export default function Home() {
-  const { state, now, toast } = useStore();
+  const { state, now } = useStore();
   const active = state.bookings.filter((b) => b.status === "pending" || b.status === "confirmed");
   const tonightCount = searchProviders(DEFAULT_FILTERS).length;
   const petNames = OWNER.pets.map((p) => p.name).join(" & ");
@@ -30,9 +30,6 @@ export default function Home() {
               <h1 className="text-h3 leading-6 font-extrabold">{OWNER.name.split(" ")[0]}</h1>
             </div>
           </div>
-          <IconButton label="Notifications (demo — none yet)" onClick={() => toast("No new notifications")} className="border border-line bg-surface">
-            <Bell className="size-5" aria-hidden />
-          </IconButton>
         </header>
       }
     >

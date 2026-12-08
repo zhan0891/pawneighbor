@@ -13,7 +13,6 @@ import BookingDetail from "./pages/BookingDetail";
 import CareUpdate from "./pages/CareUpdate";
 import { Chat, MessagesList } from "./pages/Messages";
 import Profile from "./pages/Profile";
-import { ProviderDashboard, ProviderRequest, ProviderSendUpdate } from "./pages/Provider";
 import NotFound from "./pages/NotFound";
 
 // Documentation pages live outside the phone frame and load on demand.
@@ -50,9 +49,6 @@ export default function App() {
         <Route path="/messages" element={<MessagesList />} />
         <Route path="/messages/:id" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/provider" element={<ProviderDashboard />} />
-        <Route path="/provider/requests/:id" element={<ProviderRequest />} />
-        <Route path="/provider/requests/:id/update" element={<ProviderSendUpdate />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>

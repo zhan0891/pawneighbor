@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { BookOpen, CalendarCheck, ChevronLeft, ClipboardList, LayoutGrid, MessageCircle, Palette, RotateCcw, Search, User, ArrowLeftRight, CheckCircle2 } from "lucide-react";
+import { BookOpen, CalendarCheck, ChevronLeft, LayoutGrid, MessageCircle, Palette, RotateCcw, Search, User, CheckCircle2 } from "lucide-react";
 import { useStore, unreadCount } from "../lib/store";
 import { Logo } from "./brand";
 import { IconButton, cx } from "./ui";
@@ -100,7 +100,7 @@ export function Screen({
   header?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  nav?: "owner" | "provider";
+  nav?: "owner";
   bodyClass?: string;
 }) {
   const goBack = useBack(back ?? "/home");
@@ -129,7 +129,6 @@ export function Screen({
       </main>
       {footer && <div className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 px-5 pt-3 shadow-float backdrop-blur">{footer}</div>}
       {nav === "owner" && <OwnerNav />}
-      {nav === "provider" && <ProviderNav />}
     </div>
   );
 }
@@ -145,33 +144,6 @@ function OwnerNav() {
         <NavItem to="/bookings" icon={CalendarCheck} label="Bookings" badge={upcoming} match={["/bookings"]} />
         <NavItem to="/messages" icon={MessageCircle} label="Messages" badge={unread} badgeLabel="unread" match={["/messages"]} />
         <NavItem to="/profile" icon={User} label="Profile" match={["/profile"]} />
-      </ul>
-    </nav>
-  );
-}
-
-function ProviderNav() {
-  const { setRole } = useStore();
-  const navigate = useNavigate();
-  return (
-    <nav aria-label="Provider" className="pb-safe z-10 shrink-0 border-t border-line bg-surface/95 pt-2 backdrop-blur">
-      <ul className="grid grid-cols-2">
-        <NavItem to="/provider" icon={ClipboardList} label="Requests" match={["/provider"]} />
-        <li>
-          <button
-            type="button"
-            onClick={() => {
-              setRole("owner");
-              navigate("/profile");
-            }}
-            className="flex min-h-13 w-full flex-col items-center justify-center gap-1 text-caption font-semibold text-muted hover:text-ink"
-          >
-            <span className="flex h-8 w-14 items-center justify-center">
-              <ArrowLeftRight className="size-[22px]" aria-hidden strokeWidth={1.85} />
-            </span>
-            Owner view
-          </button>
-        </li>
       </ul>
     </nav>
   );

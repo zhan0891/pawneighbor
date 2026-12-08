@@ -1,16 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeftRight, Bell, BookOpen, ChevronRight, CreditCard, MapPin, Palette, RotateCcw, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, MapPin, Palette, RotateCcw, ShieldCheck } from "lucide-react";
 import { Screen } from "../components/layout";
 import { PetAvatar } from "../components/art";
-import { Button, Card, Modal, SectionTitle, Toggle } from "../components/ui";
+import { Button, Card, Modal, SectionTitle } from "../components/ui";
 import { OWNER } from "../lib/mock-data";
 import { useStore } from "../lib/store";
 
 export default function Profile() {
-  const { setRole, reset, toast } = useStore();
+  const { reset, toast } = useStore();
   const navigate = useNavigate();
-  const [notify, setNotify] = useState(true);
   const [resetOpen, setResetOpen] = useState(false);
 
   return (
@@ -48,49 +47,12 @@ export default function Profile() {
           </ul>
         </section>
 
-        <section aria-labelledby="settings">
-          <SectionTitle id="settings">Settings</SectionTitle>
-          <Card className="px-4 py-1">
-            <Toggle
-              checked={notify}
-              onChange={(v) => {
-                setNotify(v);
-                toast(v ? "Care update alerts on" : "Care update alerts off");
-              }}
-              label="Care update alerts"
-              description="Notify me when a sitter sends a photo update (demo setting)."
-            />
-            <div className="flex min-h-12 items-center gap-3 border-t border-line text-body text-muted">
-              <CreditCard className="size-5" aria-hidden /> Payment methods
-              <span className="ml-auto text-caption">Out of scope for prototype</span>
-            </div>
-            <div className="flex min-h-12 items-center gap-3 border-t border-line text-body text-muted">
-              <Bell className="size-5" aria-hidden /> Push notifications
-              <span className="ml-auto text-caption">Out of scope for prototype</span>
-            </div>
-          </Card>
-        </section>
-
         <section aria-labelledby="demo">
           <SectionTitle id="demo">Prototype</SectionTitle>
           <Card className="divide-y divide-line">
-            <button
-              type="button"
-              onClick={() => {
-                setRole("provider");
-                navigate("/provider");
-              }}
-              className="flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-bg"
-            >
-              <ArrowLeftRight className="size-5 text-primary" aria-hidden />
-              <span className="flex-1">
-                <span className="block text-body font-semibold">Switch to provider demo</span>
-                <span className="block text-caption text-muted">See the app as Alex Morgan, a local sitter</span>
-              </span>
-              <ChevronRight className="size-5 text-muted" aria-hidden />
-            </button>
             <RowLink to="/design-system" icon={<Palette className="size-5 text-primary" aria-hidden />} title="Design system" sub="Colours, type, components, accessibility" />
             <RowLink to="/process" icon={<BookOpen className="size-5 text-primary" aria-hidden />} title="Research & decisions" sub="Personas, scenario, trade-offs, test log" />
+            <RowLink to="/testing" icon={<ClipboardList className="size-5 text-primary" aria-hidden />} title="Usability testing" sub="Test plan, script and notes" />
             <button type="button" onClick={() => setResetOpen(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-bg">
               <RotateCcw className="size-5 text-error" aria-hidden />
               <span className="flex-1">

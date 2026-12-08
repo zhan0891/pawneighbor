@@ -127,8 +127,6 @@ type Action =
   | { type: "addUpdate"; id: string; update: CareUpdate }
   | { type: "sendMessage"; providerId: string; message: Message }
   | { type: "markRead"; providerId: string; at: string }
-  | { type: "setInstructions"; id: string; text: string }
-  | { type: "setRole"; role: Role }
   | { type: "reset" };
 
 function reducer(s: AppState, a: Action): AppState {
@@ -167,10 +165,6 @@ function reducer(s: AppState, a: Action): AppState {
         ...s,
         conversations: s.conversations.map((c) => (c.providerId === a.providerId ? { ...c, lastReadAt: a.at } : c)),
       };
-    case "setInstructions":
-      return { ...s, bookings: s.bookings.map((b) => (b.id === a.id ? { ...b, instructions: a.text } : b)) };
-    case "setRole":
-      return { ...s, role: a.role };
     case "reset":
       return seed();
   }
@@ -190,8 +184,6 @@ interface Store {
   completeWithUpdate: (id: string, update: Omit<CareUpdate, "id" | "sentAt">, sentAt?: string) => void;
   sendMessage: (providerId: string, from: Message["from"], text: string, opts?: { simulated?: boolean; system?: boolean }) => void;
   markRead: (providerId: string) => void;
-  setInstructions: (id: string, text: string) => void;
-  setRole: (role: Role) => void;
   reset: () => void;
   toast: (text: string) => void;
   toasts: Toast[];
@@ -249,8 +241,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           message: { id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, from, text, sentAt: now(), ...opts },
         }),
       markRead: (providerId) => dispatch({ type: "markRead", providerId, at: now() }),
-      setInstructions: (id, text) => dispatch({ type: "setInstructions", id, text }),
-      setRole: (role) => dispatch({ type: "setRole", role }),
       reset: () => {
         try {
           localStorage.removeItem(STORAGE_KEY);

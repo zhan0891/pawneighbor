@@ -58,14 +58,11 @@ test("Maya books Alex tonight and sees the care update", async ({ page }) => {
   await expect(page.getByText(/simulated/).last()).toBeVisible({ timeout: 4000 });
   await page.getByRole("button", { name: "Back" }).click();
 
-  // Provider accepts, sends update
-  await page.getByRole("button", { name: "Open as Alex (provider view)" }).click();
-  await expect(page.getByText("Your estimated payout")).toBeVisible();
-  await expect(page.getByText("$25.20")).toBeVisible();
-  await page.getByRole("button", { name: "Accept request" }).click();
-  await page.getByRole("link", { name: "Send care update" }).click();
-  await page.getByRole("button", { name: "Send update to Maya" }).click();
-  await page.getByRole("button", { name: "See it as Maya" }).click();
+  // Sitter acceptance and the visit are simulated with labelled demo controls
+  await page.getByRole("button", { name: /Simulate Alex accepting/ }).click();
+  await expect(page.getByText("Confirmed").first()).toBeVisible();
+  await page.getByRole("button", { name: /Skip to after the visit/ }).click();
+  await page.getByRole("link", { name: "View update" }).click();
 
   await expect(page.getByText("Milo ate dinner and Coco finished a short walk. Both are doing well.")).toBeVisible();
   await expect(page.getByText(/7:35/).first()).toBeVisible();
@@ -152,7 +149,17 @@ test("process page links open the right screens", async ({ page }) => {
 
 test("testing documentation page loads", async ({ page }) => {
   await page.goto("testing");
-  await expect(page.getByRole("heading", { name: "Usability testing documentation" })).toBeVisible();
-  for (const h of ["1. Test plan", "2. Test script", "3. NDA (consent & confidentiality form)", "4. Note-taking template"])
+  await expect(page.getByRole("heading", { name: "Usability testing", exact: true })).toBeVisible();
+  for (const h of ["1. Test plan", "2. Test script", "3. NDA", "4. Notes"])
     await expect(page.getByRole("heading", { name: h })).toBeVisible();
+});
+
+test("removed extras stay removed", async ({ page }) => {
+  await page.goto("profile");
+  await expect(page.getByText("Switch to provider demo")).toHaveCount(0);
+  await page.goto("search");
+  await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Verified only" })).toBeVisible();
+  await page.goto("provider");
+  await expect(page.getByText("We couldn’t find that page")).toBeVisible();
 });

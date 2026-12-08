@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { BadgeCheck, Camera, Check, Clock, Heart, Info, MapPin, MessageCircle, Repeat, ShieldAlert, Star } from "lucide-react";
+import { BadgeCheck, Camera, Check, Clock, Info, MapPin, MessageCircle, Repeat, ShieldAlert, Star } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Avatar } from "../components/art";
-import { Button, ButtonLink, Card, IconButton, Modal, RadioDot, Rating, SectionTitle, VerifiedBadge, cx } from "../components/ui";
+import { Button, ButtonLink, Card, Modal, RadioDot, Rating, SectionTitle, VerifiedBadge, cx } from "../components/ui";
 import { availabilityLabel, paramsToFilters } from "../lib/availability";
 import { PET_KIND_LABEL, SERVICES, providerById } from "../lib/mock-data";
 import { money, priceFor } from "../lib/pricing";
-import { useStore } from "../lib/store";
 import { formatRange } from "../lib/time";
 import type { ServiceId } from "../lib/types";
 import NotFound from "./NotFound";
@@ -16,9 +15,7 @@ export default function SitterProfile() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const p = providerById(id ?? "");
-  const { toast } = useStore();
   const [verifyOpen, setVerifyOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
   const fromSearch = paramsToFilters(params);
   const [service, setService] = useState<ServiceId>(() => (p && p.prices[fromSearch.service] != null ? fromSearch.service : "drop-in"));
 
@@ -31,17 +28,6 @@ export default function SitterProfile() {
     <Screen
       title={p.name}
       back="/search"
-      right={
-        <IconButton
-          label={saved ? `Remove ${p.firstName} from favourites` : `Save ${p.firstName} to favourites`}
-          onClick={() => {
-            setSaved(!saved);
-            toast(saved ? "Removed from favourites" : `Saved ${p.firstName} to favourites`);
-          }}
-        >
-          <Heart className={cx("size-5", saved && "fill-error text-error")} aria-hidden />
-        </IconButton>
-      }
       footer={
         <div className="flex items-center gap-3">
           <ButtonLink to={`/messages/${p.id}`} variant="secondary" size="lg" icon={<MessageCircle className="size-5" aria-hidden />} className="px-5" aria-label={`Message ${p.firstName}`}>

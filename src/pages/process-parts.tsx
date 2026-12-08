@@ -128,8 +128,8 @@ const IA: { tab: string; icon: typeof Search; to: string; children: Node[] }[] =
     icon: User,
     to: "/profile",
     children: [
-      { label: "My pets & settings", to: "/profile" },
-      { label: "Provider demo (requests → accept → send update)", to: "/provider" },
+      { label: "My pets", to: "/profile" },
+      { label: "Reset demo data", to: "/profile" },
     ],
   },
 ];

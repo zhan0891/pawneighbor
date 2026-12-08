@@ -521,7 +521,7 @@ export default function DesignSystem() {
       </Section>
 
       <Modal open={modal} onClose={() => setModal(false)} title="Bottom sheet" footer={<Button block onClick={() => setModal(false)}>Done</Button>}>
-        <p className="text-body text-muted">Used for filters and confirmations. Slides up from the bottom on mobile; centred on wider screens.</p>
+        <p className="text-body text-muted">Used for confirmations such as cancelling a booking or resetting demo data. Slides up from the bottom on mobile; centred on wider screens.</p>
         <div className="mt-3">
           <Wordmark className="text-h3" />
         </div>

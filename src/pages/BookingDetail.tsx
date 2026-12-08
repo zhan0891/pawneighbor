@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { Camera, ChevronRight, ClipboardList, KeyRound, MessageCircle, Pencil, PlayCircle, UserRound, XCircle } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { Camera, ChevronRight, ClipboardList, KeyRound, MessageCircle, PlayCircle, UserRound, XCircle } from "lucide-react";
 import { Screen } from "../components/layout";
 import { Avatar, CarePhoto, PetAvatar } from "../components/art";
 import { PriceRows, bookingWhen } from "../components/cards";
-import { Button, ButtonLink, Card, Field, Modal, StatusBadge, TextArea, cx } from "../components/ui";
+import { Button, ButtonLink, Card, Modal, StatusBadge, cx } from "../components/ui";
 import { acceptMessage, simulatedUpdate } from "../lib/demo";
 import { providerById, serviceById } from "../lib/mock-data";
 import { ownerPets, useBooking, useStore } from "../lib/store";
@@ -31,12 +31,9 @@ export function useDemoActions() {
 export default function BookingDetail() {
   const { id } = useParams();
   const b = useBooking(id);
-  const navigate = useNavigate();
-  const { setStatus, toast, setRole, setInstructions, state } = useStore();
+  const { setStatus, toast } = useStore();
   const demo = useDemoActions();
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [draft, setDraft] = useState("");
   const [cancelling, setCancelling] = useState(false);
 
   if (!b) return <NotFound />;
@@ -107,19 +104,6 @@ export default function BookingDetail() {
             <h2 id="ins" className="flex items-center gap-2 text-h5 font-bold">
               <ClipboardList className="size-5 text-primary" aria-hidden /> Care instructions
             </h2>
-            {active && (
-              <Button
-                size="sm"
-                variant="tertiary"
-                icon={<Pencil className="size-4" aria-hidden />}
-                onClick={() => {
-                  setDraft(b.instructions);
-                  setEditOpen(true);
-                }}
-              >
-                Edit
-              </Button>
-            )}
           </div>
           <p className="mt-2 text-body whitespace-pre-line">{b.instructions}</p>
           <ul className="mt-3 flex flex-wrap gap-3">
@@ -166,7 +150,7 @@ export default function BookingDetail() {
               <PlayCircle className="size-5 text-primary" aria-hidden /> Demo controls
             </h2>
             <p className="mt-1 text-label text-muted">
-              There is no real sitter on the other end. Use these to move the story forward, or act as {p.firstName} in the provider view.
+              There is no real sitter on the other end. Use these buttons to move the story forward.
             </p>
             <div className="mt-3 flex flex-col gap-2">
               {b.status === "pending" && (
@@ -186,18 +170,6 @@ export default function BookingDetail() {
                   Skip to after the visit ({formatTime(b.end)})
                 </Button>
               )}
-              {b.providerId === "alex" && (
-                <Button
-                  block
-                  variant="tertiary"
-                  onClick={() => {
-                    setRole("provider");
-                    navigate(`/provider/requests/${b.id}`);
-                  }}
-                >
-                  Open as Alex (provider view)
-                </Button>
-              )}
             </div>
           </section>
         )}
@@ -207,7 +179,7 @@ export default function BookingDetail() {
             Cancel booking
           </Button>
         )}
-        <p className="text-center text-caption text-muted">Requested {formatInstantDay(b.createdAt)} at {formatInstantTime(b.createdAt)} · {state.role === "owner" ? "Owner view" : "Provider view"}</p>
+        <p className="text-center text-caption text-muted">Requested {formatInstantDay(b.createdAt)} at {formatInstantTime(b.createdAt)}</p>
       </div>
 
       <Modal
@@ -244,28 +216,6 @@ export default function BookingDetail() {
         </p>
       </Modal>
 
-      <Modal
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        title="Edit care instructions"
-        footer={
-          <Button
-            block
-            disabled={draft.trim().length < 10}
-            onClick={() => {
-              setInstructions(b.id, draft.trim());
-              setEditOpen(false);
-              toast(`Instructions updated — ${p.firstName} will see the change`);
-            }}
-          >
-            Save instructions
-          </Button>
-        }
-      >
-        <Field label="Instructions" htmlFor="edit-ins" error={draft.trim().length < 10 ? "At least 10 characters." : undefined}>
-          <TextArea id="edit-ins" value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)} invalid={draft.trim().length < 10} />
-        </Field>
-      </Modal>
     </Screen>
   );
 
