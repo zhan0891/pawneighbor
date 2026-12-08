@@ -163,7 +163,7 @@ test("testing page: record a session and score SUS", async ({ page }) => {
   await page.getByRole("tab", { name: /Tester 3/ }).click();
   await expect(page.getByLabel("t1 behaviors")).toHaveValue("Tapped Need care tonight");
   await expect(page.getByText("Participants tested")).toBeVisible();
-  await expect(page.getByText("1 / 5")).toBeVisible();
+  await expect(page.getByText("5 / 5")).toBeVisible();
 });
 
 test("removed extras stay removed", async ({ page }) => {
@@ -194,12 +194,12 @@ test("final presentation: keyboard navigation and sidebar link", async ({ page }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("home");
   await page.getByRole("link", { name: "Final presentation" }).click();
-  await expect(page.getByText("1 / 10")).toBeVisible();
+  await expect(page.getByText("1 / 11")).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("2 / 10")).toBeVisible();
+  await expect(page.getByText("2 / 11")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pet owners need trust before convenience" })).toBeVisible();
   await page.keyboard.press("End");
-  await expect(page.getByText("10 / 10")).toBeVisible();
+  await expect(page.getByText("11 / 11")).toBeVisible();
 });
 
 test("testing page: NDA can be signed on the laptop", async ({ page }) => {

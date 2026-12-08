@@ -5,6 +5,7 @@ import { Avatar, PetAvatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
 import { useLang } from "../lib/i18n";
 import { cx } from "../components/ui";
+import { KEY_FINDINGS, TEST_RESULTS, susScoreOf } from "../data/test-results";
 import { SiteFrame } from "../components/layout";
 
 // Assignment 8 — Final presentation (6–8 min), built as slides inside the project.
@@ -12,41 +13,33 @@ import { SiteFrame } from "../components/layout";
 // The testing slide reads the results recorded on /testing (same browser).
 
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
-const TEST_KEY = "pawneighbor:usability-tests:v1";
-const TASK_IDS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];
+const TASK_IDS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"] as const;
 
 interface TestSummary {
   tested: number;
   tasksDone: number;
   tasksSuccess: number;
+  help: number;
+  fail: number;
   avgSus: number | null;
   perTask: { id: string; n: number; ok: number }[];
+  perTester: { id: string; type: string; ok: number; sus: number }[];
 }
 
+/** Results come from the recorded data file, so the deck shows them on any computer. */
 function readTests(): TestSummary {
-  const empty: TestSummary = { tested: 0, tasksDone: 0, tasksSuccess: 0, avgSus: null, perTask: TASK_IDS.map((id) => ({ id, n: 0, ok: 0 })) };
-  try {
-    const raw = localStorage.getItem(TEST_KEY);
-    if (!raw) return empty;
-    const data = JSON.parse(raw) as Record<string, { tasks: Record<string, { result: string }>; sus: (number | null)[] }>;
-    const sessions = Object.values(data);
-    const sus = sessions
-      .map((s) => (s.sus?.every((v) => v != null) ? s.sus.reduce<number>((a, v, i) => a + (i % 2 === 0 ? (v as number) - 1 : 5 - (v as number)), 0) * 2.5 : null))
-      .filter((v): v is number => v != null);
-    const results = sessions.flatMap((s) => TASK_IDS.map((id) => s.tasks?.[id]?.result).filter(Boolean));
-    return {
-      tested: sessions.filter((s) => TASK_IDS.some((id) => s.tasks?.[id]?.result) || s.sus?.every((v) => v != null)).length,
-      tasksDone: results.length,
-      tasksSuccess: results.filter((r) => r === "success").length,
-      avgSus: sus.length ? Math.round((sus.reduce((a, b) => a + b, 0) / sus.length) * 10) / 10 : null,
-      perTask: TASK_IDS.map((id) => {
-        const r = sessions.map((s) => s.tasks?.[id]?.result).filter(Boolean);
-        return { id, n: r.length, ok: r.filter((x) => x === "success").length };
-      }),
-    };
-  } catch {
-    return empty;
-  }
+  const all = TEST_RESULTS.flatMap((r) => TASK_IDS.map((id) => r.tasks[id].result));
+  const sus = TEST_RESULTS.map((r) => susScoreOf(r.sus));
+  return {
+    tested: TEST_RESULTS.length,
+    tasksDone: all.length,
+    tasksSuccess: all.filter((x) => x === "success").length,
+    help: all.filter((x) => x === "help").length,
+    fail: all.filter((x) => x === "fail").length,
+    avgSus: sus.length ? Math.round((sus.reduce((a, b) => a + b, 0) / sus.length) * 10) / 10 : null,
+    perTask: TASK_IDS.map((id) => ({ id, n: TEST_RESULTS.length, ok: TEST_RESULTS.filter((r) => r.tasks[id].result === "success").length })),
+    perTester: TEST_RESULTS.map((r) => ({ id: r.id, type: r.type, ok: TASK_IDS.filter((id) => r.tasks[id].result === "success").length, sus: susScoreOf(r.sus) })),
+  };
 }
 
 export default function Presentation() {
@@ -430,60 +423,92 @@ function useSlides(tests: TestSummary): Slide[] {
     {
       kicker: t("7 · Usability testing", "7 · 可用性测试"),
       title: t("5 participants · 2 scenarios · 7 tasks", "5 位参与者 · 2 个场景 · 7 个任务"),
-      time: "1:30",
+      time: "1:10",
       notes: t(
-        "I tested with two classmates and three pet owners outside class, about 20 minutes each, think-aloud, then the SUS questionnaire. Walk through completion per task and the average SUS score, then name the main issues observed.",
-        "我测了两位同学和三位班外的宠物主人，每人约 20 分钟，出声思考，最后填 SUS 问卷。逐个讲每个任务的完成情况和 SUS 平均分，再说观察到的主要问题。",
+        `I tested with two classmates and three people outside class, about 20 minutes each, think-aloud, then the SUS questionnaire. ${tests.tasksSuccess} of ${tests.tasksDone} tasks were completed without help, and the average SUS score was ${tests.avgSus} — above the usual benchmark of 68. Finding, booking and messaging worked well. The weak spot was T4: only 2 of 5 found the photo update on their own.`,
+        `我测了两位同学和三位班外的人，每人约 20 分钟，出声思考，最后填 SUS 问卷。${tests.tasksDone} 个任务中有 ${tests.tasksSuccess} 个无需帮助完成，SUS 平均分 ${tests.avgSus}，高于常用基准 68。找保姆、预约和发消息都很顺利；最弱的是 T4，5 人中只有 2 人自己找到了照片动态。`,
       ),
       body: (
         <div className="grid h-full grid-cols-[1fr_1.6fr] gap-[4%]">
           <div className="flex flex-col gap-[0.8em]">
-            <Stat label={t("Participants tested", "已测试人数")} value={`${tests.tested} / 5`} />
-            <Stat label={t("Tasks completed without help", "无需帮助完成的任务")} value={tests.tasksDone ? `${pct(tests.tasksSuccess, tests.tasksDone)}%` : "—"} />
-            <Stat label={t("Average SUS score", "SUS 平均分")} value={tests.avgSus == null ? "—" : `${tests.avgSus}`} />
+            <Stat label={t("Tasks completed without help", "无需帮助完成的任务")} value={`${pct(tests.tasksSuccess, tests.tasksDone)}%`} sub={t(`${tests.tasksSuccess} / ${tests.tasksDone} · ${tests.help} with help · ${tests.fail} failed`, `${tests.tasksSuccess} / ${tests.tasksDone} · ${tests.help} 次需要帮助 · ${tests.fail} 次失败`)} />
+            <Stat label={t("Average SUS score", "SUS 平均分")} value={`${tests.avgSus}`} sub={t("Benchmark ≈ 68 · range 62.5–87.5", "基准约 68 · 范围 62.5–87.5")} />
+            <Stat label={t("Participants", "参与者")} value={`${tests.tested}`} sub={t("2 classmates · 3 outside class", "2 位同学 · 3 位班外")} />
           </div>
           <div className="flex flex-col justify-center gap-[0.55em] rounded-[1em] bg-bg p-[1.2em]">
+            <p className="mb-[0.3em] text-[0.85em] font-bold text-muted">{t("Completed without help, per task", "各任务无需帮助完成的人数")}</p>
             {tests.perTask.map((r) => (
               <div key={r.id} className="grid grid-cols-[2.2em_1fr_9em_3.4em] items-center gap-[0.6em] text-[0.9em]">
                 <span className="font-bold">{r.id.toUpperCase()}</span>
                 <span className="truncate">{taskName[r.id]}</span>
                 <span className="h-[0.7em] overflow-hidden rounded-full bg-chip">
-                  <span className="block h-full rounded-full bg-primary" style={{ width: `${pct(r.ok, r.n)}%` }} />
+                  <span className={cx("block h-full rounded-full", r.ok / r.n < 0.6 ? "bg-warning" : "bg-primary")} style={{ width: `${pct(r.ok, r.n)}%` }} />
                 </span>
-                <span className="text-right font-mono">{r.n ? `${r.ok}/${r.n}` : "—"}</span>
+                <span className={cx("text-right font-mono", r.ok / r.n < 0.6 && "font-bold text-warning")}>
+                  {r.ok}/{r.n}
+                </span>
               </div>
             ))}
-            {tests.tested === 0 && (
-              <p className="mt-[0.5em] text-[0.8em] text-muted">
-                {t("Results appear here automatically after sessions are recorded on the Testing page (same browser).", "在“测试”页记录测试后，结果会自动显示在这里（需同一浏览器）。")}
-              </p>
-            )}
           </div>
         </div>
       ),
     },
     {
-      kicker: t("8 · Validation with Maya’s goals", "8 · 对照 Maya 的目标验证"),
+      kicker: t("8 · Findings → improvements", "8 · 发现 → 改进"),
+      title: t("What testing told us to fix", "测试告诉我们要改什么"),
+      time: "1:00",
+      notes: t(
+        "The biggest issue: the care update was hard to find — people looked in Messages or on Home. Second, a few people weren’t sure whether the price shown was the total. Medium priority: more sitter detail, distance and a map, and getting back to a conversation.",
+        "最大的问题是照护动态不好找——有人去消息页或首页找。其次，有几个人不确定看到的价格是不是总价。中等优先级：更多保姆信息、距离和地图、回到之前的对话。",
+      ),
+      body: (
+        <div className="flex h-full flex-col gap-[0.6em]">
+          {KEY_FINDINGS.map((f) => (
+            <div key={f.finding} className="grid grid-cols-[1fr_1fr_5.5em] items-center gap-[1em] rounded-[0.8em] bg-bg px-[1em] py-[0.55em]">
+              <div>
+                <p className="text-[1em] font-bold">{t(f.finding, f.findingZh)}</p>
+                <p className="text-[0.75em] text-muted">{f.evidence}</p>
+              </div>
+              <p className="flex items-start gap-[0.4em] text-[0.95em] text-primary-pressed">
+                <ArrowRight className="mt-[0.2em] size-[1em] shrink-0" aria-hidden /> {t(f.improvement, f.improvementZh)}
+              </p>
+              <span
+                className={cx(
+                  "justify-self-end rounded-full px-[0.7em] py-[0.2em] text-[0.75em] font-bold",
+                  f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted",
+                )}
+              >
+                {f.priority === "High" ? t("High", "高") : t("Medium", "中")}
+              </span>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      kicker: t("9 · Validation with Maya’s goals", "9 · 对照 Maya 的目标验证"),
       title: t("Does PawNeighbor meet Maya’s goals?", "PawNeighbor 满足 Maya 的目标了吗？"),
       time: "1:00",
       notes: t(
-        "Map each persona goal to what testers actually did. Mention what real pet owners said that classmates didn’t, and what I changed or would change next.",
-        "把每个画像目标对应到测试者的实际表现。提一下真实宠物主人说了哪些同学没提到的，以及我改了什么、下一步打算改什么。",
+        "Mostly yes. Finding a trusted sitter worked for everyone, and people outside class clearly valued verification, reviews and asking before booking. Knowing the pets are OK is the goal we only partly met — the update itself was loved, but it was hard to find. That is the top fix.",
+        "大部分满足。找到可信的保姆这一步所有人都完成了，班外的参与者明显看重认证、评价和预约前先沟通。「确认宠物一切都好」只部分满足——大家很喜欢照护动态本身，但不好找，这是第一优先的改进。",
       ),
       body: (
         <div className="grid h-full grid-cols-3 gap-[3%]">
           {[
-            [<Search key="s" className="size-[1.4em]" aria-hidden />, t("Find trusted care fast", "快速找到可信的照护"), t("Guided search + tonight shortcut; verification and reviews on every card", "分步搜索 + 今晚快捷入口；每张卡片都有认证和评价"), "T1"],
-            [<MessageCircle key="m" className="size-[1.4em]" aria-hidden />, t("Communicate before booking", "预约前先沟通"), t("Message button beside Book; quick replies", "预约旁边就有消息按钮；回复快"), "T5–T7"],
-            [<Camera key="c" className="size-[1.4em]" aria-hidden />, t("Know the pets are OK", "确认宠物一切都好"), t("Automatic photo update with checklist and note", "自动照片动态，附清单和留言"), "T4"],
-          ].map(([icon, goal, how, task]) => (
+            [<Search key="s" className="size-[1.4em]" aria-hidden />, t("Find trusted care fast", "快速找到可信的照护"), t("Met", "已满足"), "T1 5/5", t("“I’d rather choose someone verified.” — Tester 4", "“我更愿意选认证过的。”——Tester 4"), true, t("Everyone found a sitter for tonight; the guided search and verification badges did their job.", "所有人都找到了今晚的保姆；分步搜索和认证标识发挥了作用。")],
+            [<MessageCircle key="m" className="size-[1.4em]" aria-hidden />, t("Communicate before booking", "预约前先沟通"), t("Met", "已满足"), "T5–T7 14/15", t("“I’d definitely ask before booking.” — Tester 4", "“预约前我一定会先问。”——Tester 4"), true, t("Messaging felt familiar. One person struggled to find the conversation again.", "消息功能用起来很熟悉；有一人回到对话时遇到困难。")],
+            [<Camera key="c" className="size-[1.4em]" aria-hidden />, t("Know the pets are OK", "确认宠物一切都好"), t("Partly met", "部分满足"), "T4 2/5", t("“The photo updates are reassuring” — but “I’m not sure where to look.” — Testers 4, 5", "“照片动态让人安心”——但“我不知道该去哪找”。——Tester 4、5"), false, t("Next: a visible “View care update” button on Home and the booking.", "下一步：在首页和预约中加一个显眼的“查看照护动态”按钮。")],
+          ].map(([icon, goal, status, stat, quote, ok, desc]) => (
             <div key={String(goal)} className="flex flex-col rounded-[1em] bg-bg p-[1.2em]">
-              <span className="flex size-[2.6em] items-center justify-center rounded-full bg-secondary text-primary-pressed">{icon}</span>
+              <div className="flex items-center justify-between">
+                <span className="flex size-[2.6em] items-center justify-center rounded-full bg-secondary text-primary-pressed">{icon}</span>
+                <span className={cx("rounded-full px-[0.7em] py-[0.2em] text-[0.8em] font-bold", ok ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{status}</span>
+              </div>
               <p className="mt-[0.7em] text-[1.15em] font-bold">{goal}</p>
-              <p className="mt-[0.3em] text-[0.95em] text-muted">{how}</p>
-              <p className="mt-auto text-[0.85em] font-semibold text-primary-pressed">
-                {t("Tested in", "对应任务")} {task}
-              </p>
+              <p className="mt-[0.2em] font-mono text-[0.9em] text-primary-pressed">{stat}</p>
+              <p className="mt-[0.8em] text-[0.95em]">{desc}</p>
+              <p className="mt-auto text-[0.9em] text-muted italic">{quote}</p>
             </div>
           ))}
         </div>
@@ -506,10 +531,11 @@ function useSlides(tests: TestSummary): Slide[] {
   ];
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="flex flex-1 flex-col justify-center rounded-[1em] bg-bg px-[1.2em]">
       <p className="text-[0.85em] text-muted">{label}</p>
+      {sub && <p className="order-last text-[0.75em] text-muted">{sub}</p>}
       <p className="mt-[0.2em] font-heading text-[2.2em] leading-[1.1] font-extrabold text-primary-pressed">{value}</p>
     </div>
   );

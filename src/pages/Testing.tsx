@@ -4,12 +4,14 @@ import { Check, Download, Pause, Play, RotateCcw } from "lucide-react";
 import { DocPage } from "../components/layout";
 import { Button, TextArea, cx } from "../components/ui";
 import { useLang } from "../lib/i18n";
+import { TEST_RESULTS } from "../data/test-results";
 
 // Assignment 7/8 usability testing — follows the course templates:
 // Test Plan · Interview Script · User Testing Form (one per participant) · SUS.
 // Results are saved only in this browser (localStorage), separate from the app's demo data.
 
-const STORE_KEY = "pawneighbor:usability-tests:v1";
+// v2: starts from the recorded results in src/data/test-results.ts
+const STORE_KEY = "pawneighbor:usability-tests:v2";
 const EVALUATOR = "Viggo (Wei Zhang)";
 
 const SCENARIOS = [
@@ -96,10 +98,11 @@ type Data = Record<string, Session>;
 
 const TESTERS = ["Tester 1", "Tester 2", "Tester 3", "Tester 4", "Tester 5"];
 // Stored defaults stay English; untouched defaults are displayed translated in Chinese.
-const DEFAULT_TYPE = ["Classmate", "Classmate", "Not classmate (pet owner)", "Not classmate (pet owner)", "Not classmate (pet owner)"];
+const DEFAULT_TYPE = ["Classmate", "Classmate", "Not classmate", "Not classmate", "Not classmate"];
 const DEFAULT_ZH: Record<string, string> = {
   Classmate: "同学",
   "Not classmate (pet owner)": "非同学（宠物主人）",
+  "Not classmate": "非同学",
   "In person": "线下",
 };
 
@@ -113,8 +116,16 @@ const emptySession = (i: number): Session => ({
   notes: "",
 });
 
+/** Session prefilled from the recorded results (falls back to empty). */
+function recordedSession(i: number): Session {
+  const empty = emptySession(i);
+  const r = TEST_RESULTS.find((x) => x.id === TESTERS[i]);
+  if (!r) return empty;
+  return { ...empty, type: r.type, tasks: { ...empty.tasks, ...r.tasks }, sus: [...r.sus], notes: r.notes };
+}
+
 function loadData(): Data {
-  const base: Data = Object.fromEntries(TESTERS.map((t, i) => [t, emptySession(i)]));
+  const base: Data = Object.fromEntries(TESTERS.map((t, i) => [t, recordedSession(i)]));
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return base;

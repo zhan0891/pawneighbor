@@ -7,6 +7,7 @@ import { Avatar } from "../components/art";
 import { providerById } from "../lib/mock-data";
 import { cx } from "../components/ui";
 import { useLang } from "../lib/i18n";
+import { KEY_FINDINGS, TEST_RESULTS, susScoreOf } from "../data/test-results";
 
 type Bi = { en: string; zh: string };
 
@@ -526,7 +527,65 @@ export default function Process() {
         </p>
       </Section>
 
-      <Section id="limits" title={t("9. Mock data & limitations", "9. 模拟数据与局限")}>
+      <Section id="usability" title={t("9. Usability testing results (A7 & A8)", "9. 可用性测试结果（第 7、8 次作业）")}>
+        <p className="mb-4 max-w-3xl text-body text-muted">
+          {t(
+            "Five moderated think-aloud sessions on the high-fidelity prototype: two classmates (A7) and three people outside class (A8). Two scenarios, seven tasks, then the SUS questionnaire. Full notes per task are on the Usability testing page.",
+            "在高保真原型上进行了 5 场有主持的出声思考测试：2 位同学（第 7 次作业）和 3 位班外人士（第 8 次作业）。两个场景、七个任务，最后填写 SUS 问卷。每个任务的完整记录见“可用性测试”页。",
+          )}{" "}
+          <Link to="/testing" className="font-semibold text-primary-pressed hover:underline">
+            {t("Open the testing page →", "打开测试页 →")}
+          </Link>
+        </p>
+        <div className="overflow-x-auto rounded-card border border-line bg-surface">
+          <table className="w-full min-w-[720px] text-left text-label">
+            <thead className="bg-bg text-muted">
+              <tr>
+                {[t("Participant", "参与者"), t("Type", "类型"), t("Success", "成功"), t("With help", "需要帮助"), t("Fail", "失败"), "SUS", t("Main observation", "主要观察")].map((h) => (
+                  <th key={h} className="px-3 py-2.5 font-semibold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {TEST_RESULTS.map((r) => {
+                const res = Object.values(r.tasks).map((x) => x.result);
+                return (
+                  <tr key={r.id} className="border-t border-line align-top">
+                    <th scope="row" className="px-3 py-2.5 font-semibold">
+                      {r.id}
+                    </th>
+                    <td className="px-3 py-2.5 text-muted">{r.type === "Classmate" ? t("Classmate", "同学") : t("Not classmate", "非同学")}</td>
+                    <td className="px-3 py-2.5">{res.filter((x) => x === "success").length}</td>
+                    <td className="px-3 py-2.5">{res.filter((x) => x === "help").length}</td>
+                    <td className="px-3 py-2.5">{res.filter((x) => x === "fail").length}</td>
+                    <td className="px-3 py-2.5 font-semibold">{susScoreOf(r.sus)}</td>
+                    <td className="px-3 py-2.5">{r.notes}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <h3 className="mt-6 mb-3 text-h4 font-extrabold">{t("Findings → improvements", "发现 → 改进")}</h3>
+        <div className="flex flex-col gap-2">
+          {KEY_FINDINGS.map((f) => (
+            <div key={f.finding} className="grid gap-2 rounded-card border border-line bg-surface p-4 md:grid-cols-[1.2fr_1.2fr_auto]">
+              <div>
+                <p className="text-label font-bold">{t(f.finding, f.findingZh)}</p>
+                <p className="text-caption text-muted">{f.evidence}</p>
+              </div>
+              <p className="text-label text-primary-pressed">→ {t(f.improvement, f.improvementZh)}</p>
+              <span className={cx("self-start rounded-full px-2.5 py-1 text-caption font-bold", f.priority === "High" ? "bg-warning-soft text-warning" : "bg-chip text-muted")}>
+                {f.priority === "High" ? t("High", "高") : t("Medium", "中")}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="limits" title={t("10. Mock data & limitations", "10. 模拟数据与局限")}>
         <ul className="list-disc space-y-1.5 pl-5 text-body">
           {t(
             [
