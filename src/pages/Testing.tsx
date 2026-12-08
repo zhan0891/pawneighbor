@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Download, Pause, Play, RotateCcw } from "lucide-react";
+import { Check, Download, Pause, Play, RotateCcw } from "lucide-react";
 import { DocPage } from "../components/layout";
 import { Button, TextArea, cx } from "../components/ui";
 import { useLang } from "../lib/i18n";
@@ -74,7 +74,17 @@ interface TaskRecord {
   thoughts: string;
   result: Result;
 }
+interface NdaRecord {
+  name: string;
+  age: string;
+  confidential: boolean;
+  recording: boolean;
+  understand: boolean;
+  signature: string; // PNG data URL, stays in this browser only
+  signedAt: string; // ISO
+}
 interface Session {
+  nda?: NdaRecord | null;
   type: string;
   location: string;
   schedule: string;
@@ -276,7 +286,7 @@ export default function Testing() {
                 "这个 App 叫 PawNeighbor，帮助忙碌的宠物主人在附近找到可信赖的保姆。请想象你是 Maya——全职上班，养了一只猫和一只小狗。我们测试的是 App，不是你。操作时请把你的想法说出来。",
               )}
             </Say>
-            <Checklist items={[t("Have them sign the NDA (Google Form)", "请参与者签署保密协议（Google 表单）"), t("While they sign it, START the screen recorder", "在对方签署时，开始录屏")]} />
+            <Checklist items={[t("Have them sign the NDA (section 3, on this laptop)", "请参与者签署保密协议（第 3 部分，在这台电脑上）"), t("While they sign it, START the screen recorder", "在对方签署时，开始录屏")]} />
             <Say>{t("Do you have any questions so far?", "到目前为止，你有什么问题吗？")}</Say>
           </ScriptCard>
 
@@ -366,6 +376,8 @@ export default function Testing() {
               );
             })}
           </div>
+
+          <NdaBlock key={active} tester={active} nda={session.nda ?? null} onSign={(nda) => patch((s) => ({ ...s, nda }))} />
 
           <div className="mt-4 rounded-card border border-line bg-surface p-5">
             <div className="flex flex-wrap items-baseline gap-x-8 gap-y-1 text-label">
@@ -572,6 +584,7 @@ function Summary({ data }: { data: Data }) {
       done: recs.filter((r) => r.result).length,
       total: times.length ? times.reduce((a, b) => a + b, 0) : null,
       sus: susScore(data[tt].sus),
+      nda: !!data[tt].nda,
     };
   });
   const tested = rows.filter((r) => r.done > 0 || r.sus != null);
@@ -596,6 +609,7 @@ function Summary({ data }: { data: Data }) {
               {[
                 t("Participant", "参与者"),
                 t("Type", "类型"),
+                "NDA",
                 t("Success", "成功"),
                 t("With help", "需要帮助"),
                 t("Fail", "失败"),
@@ -615,6 +629,7 @@ function Summary({ data }: { data: Data }) {
                   {r.t}
                 </th>
                 <td className="px-3 py-2 text-muted">{show(r.type)}</td>
+                <td className="px-3 py-2">{r.nda ? <span className="font-semibold text-success">✓</span> : "—"}</td>
                 <td className="px-3 py-2">{r.done ? r.success : "—"}</td>
                 <td className="px-3 py-2">{r.done ? r.help : "—"}</td>
                 <td className="px-3 py-2">{r.done ? r.fail : "—"}</td>
@@ -746,5 +761,194 @@ function ClearButton({ label, confirmLabel, onConfirm }: { label: string; confir
     >
       {armed ? confirmLabel : label}
     </Button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// NDA signed on the evaluator's laptop. Kept only in this browser (and in the downloaded
+// backup); the summary and the presentation show only "Tester n" and a tick.
+const AGE_RANGES = ["18–24", "25–34", "35–44", "45–54", "55+"];
+
+function NdaBlock({ tester, nda, onSign }: { tester: string; nda: NdaRecord | null; onSign: (n: NdaRecord | null) => void }) {
+  const { t, lang } = useLang();
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [confidential, setConfidential] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [understand, setUnderstand] = useState(false);
+  const [signature, setSignature] = useState("");
+
+  if (nda) {
+    const when = new Date(nda.signedAt).toLocaleString(lang === "zh" ? "zh-CN" : "en-CA", { dateStyle: "medium", timeStyle: "short" });
+    return (
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-success/40 bg-success-soft/50 px-5 py-3">
+        <span className="flex size-8 items-center justify-center rounded-full bg-success text-white">
+          <Check className="size-4" strokeWidth={3} aria-hidden />
+        </span>
+        <p className="text-label">
+          <strong>{t("NDA signed", "保密协议已签署")}</strong> · {nda.name} · {when} · {nda.recording ? t("recording OK", "同意录屏") : t("no recording", "不录屏")}
+        </p>
+        <img src={nda.signature} alt={t(`Signature of ${tester}`, `${tester} 的签名`)} className="h-10 rounded bg-white px-2" />
+        <button type="button" onClick={() => onSign(null)} className="ml-auto text-label font-semibold text-muted underline hover:text-error">
+          {t("Remove", "撤销")}
+        </button>
+      </div>
+    );
+  }
+
+  const ready = name.trim().length > 1 && age && confidential && understand && signature;
+  return (
+    <section aria-labelledby="nda-h" className="mt-4 rounded-card border-2 border-dashed border-primary/40 bg-surface p-5">
+      <h3 id="nda-h" className="text-h5 font-bold">
+        {t(`Step 1 · NDA — ${tester} signs here`, `第 1 步 · 保密协议——${tester} 在这里签署`)}
+      </h3>
+      <p className="mt-2 max-w-3xl rounded-[12px] bg-bg p-3.5 text-body">
+        {t(
+          "You are testing PawNeighbor, a student prototype for MAD9034 at Algonquin College. The session takes about 20 minutes and may be screen-recorded. Your answers are used only for this course project and reported as “Tester 1–5”, never by name. The prototype is unreleased student work — please keep it confidential. Taking part is voluntary and you can stop at any time.",
+          "你正在测试 PawNeighbor——Algonquin College MAD9034 课程的学生原型。测试约 20 分钟，可能会录屏。你的回答只用于本课程项目，并以「Tester 1–5」呈现，不会使用你的名字。原型是未公开的学生作品，请保密。参与是自愿的，你可以随时停止。",
+        )}
+      </p>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <label className="text-label font-semibold" htmlFor="nda-name">
+            {t("Full name", "姓名")}
+          </label>
+          <input
+            id="nda-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="off"
+            className="min-h-11 rounded-field border-[1.5px] border-line-strong bg-surface px-3.5 focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
+          />
+          <p className="text-label font-semibold">{t("Age range", "年龄段")}</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Age range", "年龄段")}>
+            {AGE_RANGES.map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={age === a}
+                onClick={() => setAge(a)}
+                className={cx("min-h-10 rounded-full border-[1.5px] px-3.5 text-label font-semibold", age === a ? "border-primary bg-secondary text-primary-pressed" : "border-line hover:border-primary/50")}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+          <div className="mt-1 flex flex-col gap-2 text-label">
+            <Agree checked={confidential} onChange={setConfidential} label={t("I agree to keep the prototype and its details confidential. (required)", "我同意对原型及其内容保密。（必选）")} />
+            <Agree checked={understand} onChange={setUnderstand} label={t("I understand my answers are used only for this course project and I can stop at any time. (required)", "我了解我的回答只用于本课程项目，并且我可以随时停止。（必选）")} />
+            <Agree checked={recording} onChange={setRecording} label={t("I agree to the screen and my voice being recorded. (optional)", "我同意录制屏幕和声音。（可选）")} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-label font-semibold">{t("Signature", "签名")}</p>
+          <SignaturePad value={signature} onChange={setSignature} />
+          <p className="text-caption text-muted">
+            {t("Date", "日期")}: {new Date().toLocaleDateString(lang === "zh" ? "zh-CN" : "en-CA", { dateStyle: "long" })}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button
+          disabled={!ready}
+          onClick={() => onSign({ name: name.trim(), age, confidential, recording, understand, signature, signedAt: new Date().toISOString() })}
+          icon={<Check className="size-4" aria-hidden />}
+        >
+          {t("Sign NDA", "签署保密协议")}
+        </Button>
+        {!ready && <span className="text-caption text-muted">{t("Name, age range, both required boxes and a signature are needed.", "需要填写姓名、年龄段，勾选两个必选项，并签名。")}</span>}
+      </div>
+      <p className="mt-3 text-caption text-muted">
+        {t(
+          "Stored only in this browser and in your downloaded backup. Names never appear in the summary or the presentation.",
+          "只保存在这个浏览器和你下载的备份文件里。姓名不会出现在汇总或期末展示中。",
+        )}
+      </p>
+    </section>
+  );
+}
+
+function Agree({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-primary" />
+      {label}
+    </label>
+  );
+}
+
+function SignaturePad({ value, onChange }: { value: string; onChange: (dataUrl: string) => void }) {
+  const { t } = useLang();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(false);
+  const dirty = useRef(false);
+
+  useEffect(() => {
+    const c = canvas.current!;
+    const ratio = window.devicePixelRatio || 1;
+    c.width = c.offsetWidth * ratio;
+    c.height = c.offsetHeight * ratio;
+    const ctx = c.getContext("2d")!;
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#16201D";
+  }, []);
+
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top] as const;
+  };
+
+  return (
+    <div>
+      <canvas
+        ref={canvas}
+        aria-label={t("Signature pad — draw with a finger, pen or mouse", "签名板——用手指、触控笔或鼠标书写")}
+        role="img"
+        className="h-40 w-full touch-none rounded-field border-[1.5px] border-line-strong bg-white"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drawing.current = true;
+          const ctx = e.currentTarget.getContext("2d")!;
+          const [x, y] = point(e);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 0.1, y + 0.1);
+          ctx.stroke();
+        }}
+        onPointerMove={(e) => {
+          if (!drawing.current) return;
+          const ctx = e.currentTarget.getContext("2d")!;
+          const [x, y] = point(e);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          dirty.current = true;
+        }}
+        onPointerUp={(e) => {
+          drawing.current = false;
+          if (dirty.current) onChange(e.currentTarget.toDataURL("image/png"));
+        }}
+      />
+      <div className="mt-1.5 flex items-center justify-between text-caption">
+        <span className={value ? "font-semibold text-success" : "text-muted"}>{value ? t("Signed ✓", "已签名 ✓") : t("Sign in the box above", "请在上方框内签名")}</span>
+        <button
+          type="button"
+          onClick={() => {
+            const c = canvas.current!;
+            c.getContext("2d")!.clearRect(0, 0, c.width, c.height);
+            dirty.current = false;
+            onChange("");
+          }}
+          className="font-semibold text-primary-pressed underline"
+        >
+          {t("Clear", "清除")}
+        </button>
+      </div>
+    </div>
   );
 }

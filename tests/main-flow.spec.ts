@@ -201,3 +201,28 @@ test("final presentation: keyboard navigation and sidebar link", async ({ page }
   await page.keyboard.press("End");
   await expect(page.getByText("10 / 10")).toBeVisible();
 });
+
+test("testing page: NDA can be signed on the laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("testing");
+  await page.getByRole("tab", { name: /Tester 2/ }).click();
+  const sign = page.getByRole("button", { name: "Sign NDA" });
+  await expect(sign).toBeDisabled();
+  await page.getByLabel("Full name").fill("Test Person");
+  await page.getByRole("radio", { name: "25–34" }).click();
+  await page.getByText(/keep the prototype and its details confidential/).click();
+  await page.getByText(/used only for this course project and I can stop/).click();
+  const pad = page.getByRole("img", { name: /Signature pad/ });
+  const box = (await pad.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 120, box.y + 40, { steps: 8 });
+  await page.mouse.move(box.x + 220, box.y + 100, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("Signed ✓")).toBeVisible();
+  await sign.click();
+  await expect(page.getByText("NDA signed")).toBeVisible();
+  await page.reload();
+  await page.getByRole("tab", { name: /Tester 2/ }).click();
+  await expect(page.getByText("NDA signed")).toBeVisible();
+});
