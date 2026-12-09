@@ -7,7 +7,7 @@ import { useLang } from "../lib/i18n";
 import { cx } from "../components/ui";
 import { TEST_RESULTS, susScoreOf } from "../data/test-results";
 import { SiteFrame } from "../components/layout";
-import { SCRIPT } from "../data/presentation-script";
+import { SCRIPT, serializeScript, totalSeconds, wordCount, type ScriptLine } from "../data/presentation-script";
 
 // Assignment 8 — Final presentation (6–8 min), built as slides inside the project.
 // ← / → or Space to move, F for full screen, N for speaker notes.
@@ -51,7 +51,12 @@ export default function Presentation() {
     const n = Number(new URLSearchParams(location.search).get("s"));
     return Number.isInteger(n) && n >= 1 && n <= slides.length ? n - 1 : 0;
   });
-  const [notes, setNotes] = useState(false);
+  const [notes, setNotesState] = useState(() => sessionStorage.getItem("pn:notes") === "1");
+  const setNotes = useCallback((f: (v: boolean) => boolean) => setNotesState((v) => {
+    const n = f(v);
+    sessionStorage.setItem("pn:notes", n ? "1" : "0");
+    return n;
+  }), []);
   const stage = useRef<HTMLElement>(null);
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -119,20 +124,7 @@ export default function Presentation() {
             </div>
           </div>
         </section>
-        {notes && (
-          <aside className="w-[340px] shrink-0 self-stretch overflow-y-auto rounded-card bg-ink px-5 py-4 text-white print:hidden" aria-label={t("Script", "逐字稿")}>
-            <p className="text-caption font-bold tracking-wide text-secondary-strong uppercase">
-              {t("Script", "逐字稿")} · {SCRIPT[i]?.title ?? "—"} · {SCRIPT[i]?.time ?? ""}
-            </p>
-            <ol className="mt-3 space-y-3">
-              {(SCRIPT[i]?.lines ?? []).map((l) => (
-                <li key={l.en}>
-                  <p className="text-[17px] leading-7">{l.en}</p>
-                </li>
-              ))}
-            </ol>
-          </aside>
-        )}
+        {notes && <ScriptPanel i={i} />}
       </main>
 
       <footer className="flex items-center justify-center gap-3 pb-4 print:hidden">
@@ -158,6 +150,112 @@ export default function Presentation() {
 
     </div>
     </SiteFrame>
+  );
+}
+
+const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+
+function ScriptPanel({ i }: { i: number }) {
+  const { t } = useLang();
+  const slide = SCRIPT[i];
+  const [editing, setEditing] = useState(false);
+  const [time, setTime] = useState(slide?.time ?? "");
+  const [lines, setLines] = useState<ScriptLine[]>(slide?.lines ?? []);
+  const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
+
+  useEffect(() => {
+    setEditing(false);
+    setTime(SCRIPT[i]?.time ?? "");
+    setLines(SCRIPT[i]?.lines ?? []);
+  }, [i]);
+
+  const draft = SCRIPT.map((s, n) => (n === i ? { ...s, time, lines } : s));
+  const setLine = (n: number, patch: Partial<ScriptLine>) => setLines((ls) => ls.map((l, k) => (k === n ? { ...l, ...patch } : l)));
+
+  const save = async () => {
+    setStatus("saving");
+    try {
+      const r = await fetch("/__save-script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: serializeScript(draft) }) });
+      if (!r.ok) throw new Error();
+      setStatus("idle");
+      setEditing(false);
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  const field = "w-full resize-y rounded-[10px] border border-white/15 bg-white/5 px-2.5 py-1.5 text-white outline-none focus:border-secondary-strong";
+  return (
+    <aside className="flex w-[360px] shrink-0 flex-col self-stretch overflow-hidden rounded-card bg-ink text-white print:hidden" aria-label={t("Script", "逐字稿")}>
+      <div className="flex items-start justify-between gap-2 px-5 pt-4">
+        <p className="text-caption font-bold tracking-wide text-secondary-strong uppercase">
+          {t("Script", "逐字稿")} · {slide?.title ?? "—"} · {slide?.time ?? ""}
+        </p>
+        {import.meta.env.DEV && !editing && slide && (
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-caption font-bold hover:bg-white/20">
+            {t("Edit", "编辑")}
+          </button>
+        )}
+      </div>
+
+      {!editing ? (
+        <ol className="mt-3 flex-1 space-y-3 overflow-y-auto px-5 pb-4">
+          {(slide?.lines ?? []).map((l, n) => (
+            <li key={n}>
+              <p className="text-[17px] leading-7">{l.en}</p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <>
+          <div className="mt-3 flex-1 space-y-3 overflow-y-auto px-5 pb-3">
+            <label className="flex items-center gap-2 text-caption text-white/70">
+              {t("Time", "时间")}
+              <input value={time} onChange={(e) => setTime(e.target.value)} className={cx(field, "!w-20 font-mono")} aria-label={t("Suggested time", "建议时间")} />
+            </label>
+            {lines.map((l, n) => (
+              <div key={n} className="space-y-1">
+                <div className="flex items-center justify-between text-caption text-white/50">
+                  <span>{t("Sentence", "句子")} {n + 1}</span>
+                  <button type="button" onClick={() => setLines((ls) => ls.filter((_, k) => k !== n))} className="rounded px-1.5 hover:bg-white/10 hover:text-white">
+                    {t("Delete", "删除")}
+                  </button>
+                </div>
+                <textarea rows={3} value={l.en} onChange={(e) => setLine(n, { en: e.target.value })} className={cx(field, "text-[15px] leading-6")} aria-label={`${t("English", "英文")} ${n + 1}`} />
+                <textarea rows={2} value={l.zh} onChange={(e) => setLine(n, { zh: e.target.value })} placeholder={t("Chinese (optional, PDF only)", "中文（可选，只用于 PDF）")} className={cx(field, "text-label text-white/70")} aria-label={`${t("Chinese", "中文")} ${n + 1}`} />
+              </div>
+            ))}
+            <button type="button" onClick={() => setLines((ls) => [...ls, { en: "", zh: "" }])} className="w-full rounded-[10px] border border-dashed border-white/25 py-2 text-label hover:bg-white/5">
+              + {t("Add sentence", "加一句")}
+            </button>
+          </div>
+          <div className="border-t border-white/10 px-5 py-3">
+            <p className="text-caption text-white/60">
+              {t("Whole talk", "全部")}: {wordCount(draft)} {t("words", "词")} · {fmt(totalSeconds(draft))}
+              {totalSeconds(draft) > 480 && <span className="font-bold text-warning"> · {t("over 8 min!", "超过 8 分钟！")}</span>}
+            </p>
+            {status === "error" && <p className="mt-1 text-caption font-bold text-warning">{t("Could not save. Is the local server running?", "保存失败，本地服务器在运行吗？")}</p>}
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={save} disabled={status === "saving"} className="flex-1 rounded-full bg-primary py-2 text-label font-bold hover:bg-primary-pressed disabled:opacity-60">
+                {status === "saving" ? t("Saving…", "保存中…") : t("Save", "保存")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false);
+                  setTime(slide?.time ?? "");
+                  setLines(slide?.lines ?? []);
+                  setStatus("idle");
+                }}
+                className="rounded-full bg-white/10 px-4 py-2 text-label font-bold hover:bg-white/20"
+              >
+                {t("Cancel", "取消")}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </aside>
   );
 }
 
