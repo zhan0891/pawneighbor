@@ -122,10 +122,10 @@ export default function Presentation() {
         {notes && (
           <aside className="w-[340px] shrink-0 self-stretch overflow-y-auto rounded-card bg-ink px-5 py-4 text-white print:hidden" aria-label={t("Script", "逐字稿")}>
             <p className="text-caption font-bold tracking-wide text-secondary-strong uppercase">
-              {t("Script", "逐字稿")} · {SCRIPT[i].title} · {SCRIPT[i].time}
+              {t("Script", "逐字稿")} · {SCRIPT[i]?.title ?? "—"} · {SCRIPT[i]?.time ?? ""}
             </p>
             <ol className="mt-3 space-y-3">
-              {SCRIPT[i].lines.map((l) => (
+              {(SCRIPT[i]?.lines ?? []).map((l) => (
                 <li key={l.en}>
                   <p className="text-[17px] leading-7">{l.en}</p>
                 </li>
