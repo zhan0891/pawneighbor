@@ -124,11 +124,10 @@ export default function Presentation() {
             <p className="text-caption font-bold tracking-wide text-secondary-strong uppercase">
               {t("Script", "逐字稿")} · {SCRIPT[i].title} · {SCRIPT[i].time}
             </p>
-            <ol className="mt-2 space-y-2">
+            <ol className="mt-3 space-y-3">
               {SCRIPT[i].lines.map((l) => (
                 <li key={l.en}>
-                  <p className="text-[16px] leading-6">{l.en}</p>
-                  <p className="text-label text-white/60">{l.zh}</p>
+                  <p className="text-[17px] leading-7">{l.en}</p>
                 </li>
               ))}
             </ol>
