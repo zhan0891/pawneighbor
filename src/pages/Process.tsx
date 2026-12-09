@@ -390,11 +390,11 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="feedback" title={t("7. Classmate feedback → before & after", "7. 同学反馈 → 改进前后对比")}>
+      <Section id="feedback" title={t("7. Paper prototype feedback → before & after", "7. 纸面原型反馈 → 改进前后对比")}>
         <p className="mb-4 max-w-3xl text-body text-muted">
           {t(
-            "Feedback from classmates who reviewed the Assignment 5 paper prototype, and how this high-fidelity version responds. Feedback is summarised in our own words (no verbatim quotes).",
-            "同学对第 5 次作业纸面原型的反馈，以及这个高保真版本如何回应。反馈为我们自己的概述（不是原话）。",
+            "Feedback from three people who tested the Assignment 5 paper prototype (classmates Rachel and Jack, and Elv), and how this high-fidelity version responds. Feedback is summarised in our own words (no verbatim quotes).",
+            "三位测试者（同学 Rachel、Jack，以及 Elv）对第 5 次作业纸面原型的反馈，以及这个高保真版本如何回应。反馈为我们自己的概述（不是原话）。",
           )}
         </p>
         <div className="grid gap-3 md:grid-cols-3">
@@ -515,7 +515,7 @@ export default function Process() {
         </div>
       </Section>
 
-      <Section id="test-log" title={t("8. Classmate test log", "8. 同学测试记录")}>
+      <Section id="test-log" title={t("8. Feedback test log", "8. 反馈测试记录")}>
         <p className="mb-4 max-w-3xl text-body text-muted">
           {t(
             "Assignment 5 review of the paper prototype. Cells marked “Not recorded” were not captured in the Assignment 5 notes. Add a new row for each Assignment 6 session, including retests of these changes on the high-fidelity prototype.",

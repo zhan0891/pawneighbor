@@ -79,8 +79,8 @@ export function Wireframes() {
     <>
       <p className="mb-4 max-w-3xl text-body text-muted">
         {t(
-          "The hand-drawn paper prototype tested with classmates in Assignment 5. It already covered the full owner flow — home → results → profile → booking → confirmation → care update — which became the backbone of this high-fidelity prototype.",
-          "第 5 次作业中与同学测试的手绘纸面原型。它已经覆盖了完整的主人端流程——首页 → 搜索结果 → 保姆资料 → 预约 → 确认 → 照护动态——这也成为了这个高保真原型的主干。",
+          "The hand-drawn paper prototype tested in Assignment 5 (by classmates Rachel and Jack, and Elv). It already covered the full owner flow — home → results → profile → booking → confirmation → care update — which became the backbone of this high-fidelity prototype.",
+          "第 5 次作业中测试的手绘纸面原型（测试者：同学 Rachel、Jack，以及 Elv）。它已经覆盖了完整的主人端流程——首页 → 搜索结果 → 保姆资料 → 预约 → 确认 → 照护动态——这也成为了这个高保真原型的主干。",
         )}
       </p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

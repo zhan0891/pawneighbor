@@ -51,7 +51,7 @@ export const SCRIPT: SlideScript[] = [
     time: "0:50",
     lines: [
       { en: "Next, I drew a paper prototype with six screens, from search to the photo update.", zh: "接着我画了一个纸面原型，共 6 屏，从搜索一直到照片动态。" },
-      { en: "Three classmates tested it and gave me feedback.", zh: "三位同学测试后给了我反馈。" },
+      { en: "Three people tested it and gave me feedback: my classmates Rachel and Jack, and Elv.", zh: "三个人测试后给了我反馈：我的同学 Rachel 和 Jack，还有 Elv。" },
       { en: "Rachel could not find the Book button easily, so now it stays at the bottom of the screen.", zh: "Rachel 不容易找到预约按钮，所以现在它固定在屏幕底部。" },
       { en: "Jack was not sure about the total price, so now I show the price, the fee and the total.", zh: "Jack 不清楚总价，所以现在会列出价格、服务费和总价。" },
       { en: "Elv did not know about photo updates, so now the app tells you about them early.", zh: "Elv 不知道有照片动态，所以现在 App 会更早告诉你。" },

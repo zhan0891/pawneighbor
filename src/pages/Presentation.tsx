@@ -294,7 +294,7 @@ function useSlides(tests: TestSummary): Slide[] {
     // 4 ---------------------------------------------------------------------
     {
       kicker: t("Paper prototype", "纸面原型"),
-      title: t("Classmate feedback on the paper prototype", "同学对纸面原型的反馈"),
+      title: t("Feedback on the paper prototype", "纸面原型的测试反馈"),
       body: (
         <div className="grid h-full grid-cols-[1fr_1.15fr] gap-[4%]">
           <div className="flex min-h-0 items-center justify-center rounded-[1em] bg-[#f4f2ee] p-[0.6em]">
