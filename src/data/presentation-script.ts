@@ -59,12 +59,13 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "5 · High-fidelity prototype",
-    time: "0:45",
+    time: "1:00",
     lines: [
-      { en: "After the paper test, I turned my sketches into a high-fidelity prototype. It is a website, so people can click through it.", zh: "纸面测试之后，我把草图做成了高保真原型。它是一个网站，大家可以直接点击操作。" },
+      { en: "After the paper test, I turned my sketches into a high-fidelity prototype. I built it as a website with Claude Code, an AI coding tool.", zh: "纸面测试之后，我把草图做成了高保真原型。我用 AI 编程工具 Claude Code 把它做成了一个网站。" },
       { en: "Here is the same sitter profile, on paper and in the final design.", zh: "这是同一个保姆资料页，左边是纸面草图，右边是最终设计。" },
       { en: "For the look, I tried four styles and chose a calm mint green. It feels fresh and safe, which matches the idea of trust.", zh: "视觉上我试了四种风格，选了安静的薄荷绿。它给人清新、安全的感觉，符合「信任」的主题。" },
-      { en: "The logo is a simple, round paw. I checked the colour contrast, and all buttons and menus look the same.", zh: "Logo 是一个简单圆润的爪印。我检查了颜色对比度，所有按钮和菜单风格统一。" },
+      { en: "I also made a design system page. It shows my logo, colours, text styles and components, like buttons and menus.", zh: "我还做了一个设计系统页面，里面有 logo、颜色、文字样式和组件，比如按钮和菜单。" },
+      { en: "Every screen uses the same parts, so the app looks the same everywhere and the text is easy to read.", zh: "每个页面都用同一套组件，所以整个 App 风格统一，文字也容易看清。" },
     ],
   },
   {
@@ -80,11 +81,10 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "7 · Usability testing",
-    time: "0:50",
+    time: "0:40",
     lines: [
       { en: "Then I tested the prototype with five people: two classmates and three people outside the class.", zh: "然后我请五个人测试了原型：两位同学和三位班外的人。" },
       { en: "Each person did two scenarios and seven tasks, and then filled in a SUS survey.", zh: "每人完成两个场景、七个任务，然后填写 SUS 问卷。" },
-      { en: "I watched each person, wrote down what they did and said, and timed each task.", zh: "我观察每个人，记下他们做了什么、说了什么，并给每个任务计时。" },
       { en: "83% of the tasks were done without help, and the average SUS score was 76.5. This is above the average of 68.", zh: "83% 的任务不需要帮助就完成了，SUS 平均分 76.5，高于平均水平 68。" },
       { en: "But only two people found the photo update by themselves.", zh: "但只有两个人自己找到了照片动态。" },
     ],
@@ -113,12 +113,11 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "10 · Maya's goals & what I learned",
-    time: "0:45",
+    time: "0:35",
     lines: [
       { en: "So, does the app meet Maya's goals? Finding a trusted sitter and talking before booking worked well.", zh: "那么这个 App 满足 Maya 的目标吗？找到可信的保姆、预约前先沟通，这两点都做得很好。" },
       { en: "Knowing her pets are OK only partly worked, but I have already fixed it.", zh: "「确认宠物一切都好」只做到了一部分，不过我已经修改了。" },
       { en: "My biggest lesson: people outside the class found more problems than my classmates. Real users are very important.", zh: "我最大的收获是：班外的人比同学发现了更多问题，真实用户非常重要。" },
-      { en: "Testing also taught me that even a small label can change how easy an app feels.", zh: "测试也让我明白，一个小小的标签就能影响 App 用起来是否容易。" },
       { en: "Next, I want to test the new design again and add a map to show where sitters are.", zh: "下一步，我想再测试一次新设计，并加一个地图显示保姆的位置。" },
     ],
   },

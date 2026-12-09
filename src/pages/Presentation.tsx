@@ -354,6 +354,17 @@ function useSlides(tests: TestSummary): Slide[] {
                 </li>
               ))}
             </ul>
+            <div className="flex flex-wrap items-center gap-[0.6em]">
+              <span className="rounded-full bg-secondary px-[0.9em] py-[0.35em] text-[0.9em] font-semibold text-primary-pressed">{t("Built with Claude Code", "用 Claude Code 制作")}</span>
+              <a
+                href={`${import.meta.env.BASE_URL}design-system`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-[0.4em] rounded-full bg-primary px-[1em] py-[0.35em] text-[0.9em] font-bold text-white hover:bg-primary-pressed"
+              >
+                {t("Open design system", "打开设计系统")} <ArrowRight className="size-[1em]" aria-hidden />
+              </a>
+            </div>
           </div>
         </div>
       ),
