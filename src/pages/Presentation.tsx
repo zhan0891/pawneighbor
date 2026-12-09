@@ -438,7 +438,46 @@ function useSlides(tests: TestSummary): Slide[] {
         </div>
       ),
     },
-    // 9 ---------------------------------------------------------------------
+    // 9 · Live demo ------------------------------------------------------
+    {
+      kicker: t("Live demo", "现场演示"),
+      title: t("Let me show you the app", "现场演示这个 App"),
+      body: (
+        <div className="grid h-full grid-cols-[1.4fr_1fr] gap-[3%]">
+          <ol className="flex flex-col justify-center gap-[0.7em]">
+            {[
+              [<Search key="s" className="size-[1.2em]" aria-hidden />, t("Find a sitter for tonight", "找今晚的保姆"), t("3 simple questions → sitters nearby", "3 个简单问题 → 附近的保姆")],
+              [<BadgeCheck key="b" className="size-[1.2em]" aria-hidden />, t("Check Alex’s profile", "查看 Alex 的主页"), t("ID check, reviews, experience", "身份认证、评价、经验")],
+              [<NotebookPen key="n" className="size-[1.2em]" aria-hidden />, t("Book with care notes", "预约并写照护说明"), t("See the total price before paying", "付款前看到总价")],
+              [<Camera key="c" className="size-[1.2em]" aria-hidden />, t("Get the photo update", "收到照片动态"), t("Card on Home + button in chat", "首页卡片 + 聊天按钮")],
+            ].map(([icon, step, detail], n) => (
+              <li key={n} className="flex items-center gap-[0.9em] rounded-[1em] bg-bg px-[1.1em] py-[0.75em]">
+                <span className="flex size-[2.2em] shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">{n + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[1.2em] font-bold">{step}</span>
+                  <span className="block text-[0.95em] text-muted">{detail}</span>
+                </span>
+                <span className="text-primary-pressed">{icon}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="flex flex-col items-center justify-center gap-[1em] rounded-[1.2em] bg-secondary p-[1.5em] text-center">
+            <MayaPhoto className="size-[5em] ring-[0.25em] ring-surface" />
+            <p className="text-[1.25em] font-bold text-primary-pressed">{t("Maya, 4:20 pm, working late", "Maya，下午 4:20，要加班")}</p>
+            <a
+              href={`${import.meta.env.BASE_URL}home`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-[0.5em] rounded-full bg-primary px-[1.4em] py-[0.6em] text-[1.1em] font-bold text-white hover:bg-primary-pressed"
+            >
+              {t("Open the prototype", "打开原型")} <ArrowRight className="size-[1em]" aria-hidden />
+            </a>
+            <p className="font-mono text-[0.9em] text-primary-pressed">zhan0891.github.io/pawneighbor</p>
+          </div>
+        </div>
+      ),
+    },
+    // 10 · Maya’s goals ---------------------------------------------------
     {
       kicker: t("Maya’s goals & lessons", "Maya 的目标与收获"),
       title: t("Does it work for Maya?", "这个 App 适合 Maya 吗？"),
@@ -468,7 +507,7 @@ function useSlides(tests: TestSummary): Slide[] {
         </div>
       ),
     },
-    // 10 --------------------------------------------------------------------
+    // 11 --------------------------------------------------------------------
     {
       bare: true,
       title: t("Thank you", "谢谢"),

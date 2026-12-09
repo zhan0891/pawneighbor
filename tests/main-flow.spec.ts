@@ -193,12 +193,12 @@ test("final presentation: keyboard navigation and sidebar link", async ({ page }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("home");
   await page.getByRole("link", { name: "Final presentation" }).click();
-  await expect(page.getByText("1 / 10")).toBeVisible();
+  await expect(page.getByText("1 / 11")).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("2 / 10")).toBeVisible();
+  await expect(page.getByText("2 / 11")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Trust is the most important thing" })).toBeVisible();
   await page.keyboard.press("n");
   await expect(page.getByText("All three said the same thing: trust is the most important.")).toBeVisible();
   await page.keyboard.press("End");
-  await expect(page.getByText("10 / 10")).toBeVisible();
+  await expect(page.getByText("11 / 11")).toBeVisible();
 });

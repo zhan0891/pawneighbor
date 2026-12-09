@@ -27,13 +27,12 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "2 · Research",
-    time: "0:45",
+    time: "0:40",
     lines: [
       { en: "First, I talked to three pet owners: Emily, Jason and Sarah.", zh: "首先，我访谈了三位宠物主人：Emily、Jason 和 Sarah。" },
       { en: "All three said the same thing: trust is the most important.", zh: "三个人都说了同样的话：信任最重要。" },
       { en: "They want to see reviews, experience and ID checks before they choose a sitter.", zh: "在选保姆之前，他们想看到评价、经验和身份认证。" },
       { en: "Two of them also wanted a photo after each visit, to know their pets are OK.", zh: "其中两位还希望每次上门后能收到照片，确认宠物没事。" },
-      { en: "Sarah said she has to give her home key to the sitter, so she must feel safe.", zh: "Sarah 说她要把家门钥匙交给保姆，所以必须觉得安全。" },
     ],
   },
   {
@@ -49,14 +48,13 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "4 · Paper prototype & feedback",
-    time: "1:00",
+    time: "0:50",
     lines: [
       { en: "Next, I drew a paper prototype with six screens, from search to the photo update.", zh: "接着我画了一个纸面原型，共 6 屏，从搜索一直到照片动态。" },
       { en: "Three classmates tested it and gave me feedback.", zh: "三位同学测试后给了我反馈。" },
       { en: "Rachel could not find the Book button easily, so now it stays at the bottom of the screen.", zh: "Rachel 不容易找到预约按钮，所以现在它固定在屏幕底部。" },
       { en: "Jack was not sure about the total price, so now I show the price, the fee and the total.", zh: "Jack 不清楚总价，所以现在会列出价格、服务费和总价。" },
       { en: "Elv did not know about photo updates, so now the app tells you about them early.", zh: "Elv 不知道有照片动态，所以现在 App 会更早告诉你。" },
-      { en: "These changes made the booking flow clearer before I built the high-fidelity version.", zh: "这些修改让预约流程在做高保真版本之前就变得更清楚。" },
     ],
   },
   {
@@ -93,18 +91,28 @@ export const SCRIPT: SlideScript[] = [
   },
   {
     title: "8 · Problems & fixes",
-    time: "1:00",
+    time: "0:50",
     lines: [
       { en: "Testing showed two big problems.", zh: "测试发现了两个主要问题。" },
       { en: "First, people could not find the photo update. They looked on the home page and in the messages.", zh: "第一，大家找不到照片动态，他们会去首页和消息里找。" },
       { en: "So now there is a clear “View care update” card on the home page, and a button in the chat.", zh: "所以现在首页上有一张醒目的「查看照护动态」卡片，聊天里也有按钮。" },
       { en: "Second, one person thought the price for one visit was the total price.", zh: "第二，有一个人把单次价格当成了总价。" },
       { en: "So now the total price is the biggest number, and it says the fee is included.", zh: "所以现在总价是最大的数字，并写明已含服务费。" },
-      { en: "Other ideas, like more sitter details and a map, are on my list for the next version.", zh: "其他想法，比如更多保姆信息和地图，列在下一版的计划里。" },
     ],
   },
   {
-    title: "9 · Maya's goals & what I learned",
+    title: "9 · Live demo",
+    time: "0:45",
+    lines: [
+      { en: "Now let me show you the app. It is 4:20 pm, and Maya has to work late.", zh: "现在给大家演示这个 App。现在是下午 4:20，Maya 要加班。" },
+      { en: "She taps “Find a sitter” and answers three simple questions.", zh: "她点「Find a sitter」，回答三个简单的问题。" },
+      { en: "Here is Alex. Maya can see his ID check, reviews and experience.", zh: "这是 Alex。Maya 可以看到他的身份认证、评价和经验。" },
+      { en: "She books a visit and adds care notes. The total price is clear before she pays.", zh: "她预约一次上门，并写下照护说明。付款前总价一目了然。" },
+      { en: "After the visit, a photo update card shows on the home page. Milo and Coco are OK.", zh: "上门结束后，首页会出现照片动态卡片。Milo 和 Coco 都很好。" },
+    ],
+  },
+  {
+    title: "10 · Maya's goals & what I learned",
     time: "0:45",
     lines: [
       { en: "So, does the app meet Maya's goals? Finding a trusted sitter and talking before booking worked well.", zh: "那么这个 App 满足 Maya 的目标吗？找到可信的保姆、预约前先沟通，这两点都做得很好。" },
@@ -115,7 +123,7 @@ export const SCRIPT: SlideScript[] = [
     ],
   },
   {
-    title: "10 · Thank you",
+    title: "11 · Thank you",
     time: "0:15",
     lines: [{ en: "Thank you for listening. I'm happy to answer any questions.", zh: "谢谢大家的聆听，欢迎提问。" }],
   },
