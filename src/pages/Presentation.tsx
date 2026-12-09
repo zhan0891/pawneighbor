@@ -322,33 +322,38 @@ function useSlides(tests: TestSummary): Slide[] {
     },
     // 5 ---------------------------------------------------------------------
     {
-      kicker: t("Visual design", "视觉设计"),
-      title: t("Calm mint green, simple and readable", "安静的薄荷绿，简单易读"),
+      kicker: t("High-fidelity prototype", "高保真原型"),
+      title: t("From paper to a clickable app", "从纸面草图到可点击的 App"),
       body: (
-        <div className="grid h-full grid-cols-[1.1fr_1fr] gap-[4%]">
-          <div className="flex flex-col justify-center gap-[1.2em]">
-            <div className="flex items-center gap-[1em] rounded-[1em] bg-bg p-[1.2em]">
-              <LogoMark size={80} className="h-auto w-[4.2em]" />
-              <Wordmark className="text-[2em]" />
+        <div className="grid h-full grid-cols-[1.5fr_1fr] gap-[4%]">
+          <div className="flex min-h-0 items-center justify-center gap-[3%] rounded-[1em] bg-[#E9EEEB] p-[0.8em]">
+            <figure className="flex h-full min-h-0 flex-col items-center">
+              <img src={asset("process/a5/a5-3-profile.jpg")} alt={t("Paper sketch of the sitter profile", "保姆资料页的纸面草图")} className="min-h-0 flex-1 rounded-[0.8em] object-contain" />
+              <figcaption className="mt-[0.4em] text-[0.85em] font-semibold text-muted">{t("Paper (A5)", "纸面（第 5 次作业）")}</figcaption>
+            </figure>
+            <ArrowRight className="size-[2em] shrink-0 text-primary" aria-hidden />
+            <figure className="flex h-full min-h-0 flex-col items-center">
+              <img src={asset("process/after/booking-button.png")} alt={t("Sitter profile in the high-fidelity prototype", "高保真原型中的保姆资料页")} className="min-h-0 flex-1 rounded-[0.8em] object-contain shadow-card" />
+              <figcaption className="mt-[0.4em] text-[0.85em] font-semibold text-primary-pressed">{t("High-fidelity", "高保真")}</figcaption>
+            </figure>
+          </div>
+          <div className="flex flex-col justify-center gap-[1.1em]">
+            <div className="flex items-center gap-[0.8em] rounded-[1em] bg-bg p-[1em]">
+              <LogoMark size={64} className="h-auto w-[3.2em]" />
+              <Wordmark className="text-[1.6em]" />
             </div>
-            <div className="grid grid-cols-4 gap-[0.6em]">
+            <div className="grid grid-cols-4 gap-[0.5em]">
               {["#0E7C6B", "#D7F3EC", "#F6F8F5", "#16201D"].map((c) => (
-                <div key={c} className="text-center">
-                  <div className="aspect-square rounded-[0.7em] ring-1 ring-ink/10" style={{ background: c }} />
-                  <p className="mt-[0.3em] font-mono text-[0.7em] text-muted">{c}</p>
-                </div>
+                <div key={c} className="aspect-square rounded-[0.6em] ring-1 ring-ink/10" style={{ background: c }} title={c} />
               ))}
             </div>
-            <ul className="space-y-[0.5em] text-[1.15em]">
-              {[t("4 styles tried → mint green chosen", "试了 4 种风格 → 选了薄荷绿"), t("Fresh and safe = trust", "清新、安全 = 信任"), t("Colour contrast checked (easy to read)", "检查了对比度（容易看清）")].map((x) => (
+            <ul className="space-y-[0.5em] text-[1.1em]">
+              {[t("Calm mint green = safe, trust", "安静的薄荷绿 = 安全、信任"), t("Easy-to-read colours", "颜色对比清楚，容易看"), t("Same buttons and menus everywhere", "按钮和菜单风格统一")].map((x) => (
                 <li key={x} className="flex items-start gap-[0.5em]">
                   <BadgeCheck className="mt-[0.15em] size-[1.1em] shrink-0 text-primary" aria-hidden /> {x}
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="flex min-h-0 items-center justify-center rounded-[1em] bg-[#E9EEEB] p-[0.8em]">
-            <img src={asset("process/after/booking-button.png")} alt={t("Sitter profile in the final design", "最终设计中的保姆资料页")} className="h-full rounded-[0.8em] object-contain shadow-card" />
           </div>
         </div>
       ),

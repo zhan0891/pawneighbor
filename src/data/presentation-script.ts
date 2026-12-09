@@ -58,13 +58,13 @@ export const SCRIPT: SlideScript[] = [
     ],
   },
   {
-    title: "5 · Visual design",
-    time: "0:40",
+    title: "5 · High-fidelity prototype",
+    time: "0:45",
     lines: [
-      { en: "For the visual design, I tried four styles and chose a calm mint green.", zh: "视觉设计上，我试了四种风格，最后选了安静的薄荷绿。" },
-      { en: "Mint green feels fresh and safe, which matches the idea of trust.", zh: "薄荷绿给人清新、安全的感觉，符合「信任」这个主题。" },
-      { en: "The logo is a simple, round paw. I also checked the colour contrast, so the text is easy to read.", zh: "Logo 是一个简单圆润的爪印。我也检查了颜色对比度，保证文字容易看清。" },
-      { en: "I also made my own buttons, menus and date picker, so they all look the same and work with a keyboard.", zh: "我还自己做了按钮、菜单和日期选择器，让它们风格统一，也能用键盘操作。" },
+      { en: "After the paper test, I turned my sketches into a high-fidelity prototype. It is a website, so people can click through it.", zh: "纸面测试之后，我把草图做成了高保真原型。它是一个网站，大家可以直接点击操作。" },
+      { en: "Here is the same sitter profile, on paper and in the final design.", zh: "这是同一个保姆资料页，左边是纸面草图，右边是最终设计。" },
+      { en: "For the look, I tried four styles and chose a calm mint green. It feels fresh and safe, which matches the idea of trust.", zh: "视觉上我试了四种风格，选了安静的薄荷绿。它给人清新、安全的感觉，符合「信任」的主题。" },
+      { en: "The logo is a simple, round paw. I checked the colour contrast, and all buttons and menus look the same.", zh: "Logo 是一个简单圆润的爪印。我检查了颜色对比度，所有按钮和菜单风格统一。" },
     ],
   },
   {
